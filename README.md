@@ -250,9 +250,11 @@ docs/
 
 | Member | Responsibility |
 |---|---|
-| Kent Quizada | _(fill in)_ |
-| _(name)_ | _(fill in)_ |
-| _(name)_ | _(fill in)_ |
+| Kent Quizada | UI/UX Backend and Frontend Developer |
+| Jeneth Ardita | Documentation & Research Lead |
+| Alexandra Gadiano | Business Analyst & QA |
+| Fathima Laurena | Database Specialist |
+
 
 ## 14. Demonstration checklist
 
