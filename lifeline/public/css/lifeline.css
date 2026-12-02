@@ -407,10 +407,32 @@ legend.form-label.fs-6 { font-size: 0.75rem !important; } /* beats Bootstrap's f
 
 /* Bottom navigation: soft shadow and a square red SOS tab (design C1). */
 .ll-bottom-nav { border-top: 0 !important; box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.06); }
+
+.ll-bottom-nav .nav-link {
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.ll-bottom-nav .nav-link:hover {
+    color: var(--ll-red);
+    transform: translateY(-2px);
+}
+
 .ll-bottom-nav .ll-sos .bi {
     border-radius: 16px;
     background: linear-gradient(160deg, #e53935 0%, #c62828 100%);
     box-shadow: 0 6px 14px rgba(211, 47, 47, 0.35);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.ll-bottom-nav .ll-sos:hover {
+    color: var(--ll-red);
+    font-weight: 600;
+}
+
+.ll-bottom-nav .ll-sos:hover .bi {
+    transform: translateY(-3px) scale(1.06);
+    background: linear-gradient(160deg, #f44336 0%, #b71c1c 100%);
+    box-shadow: 0 10px 20px rgba(211, 47, 47, 0.45);
 }
 
 /* Alerts list (design C3): icon tile beside each alert. */
