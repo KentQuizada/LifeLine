@@ -1,6 +1,7 @@
 """Builds LifeLine prototype screens for Figma (html.to.design plugin) in two fidelities.
 
-python build.py  ->  lifeline-hifi.html (LifeLine design) and lifeline-lofi.html (grey wireframes).
+python build.py  ->  lifeline-hifi.html (LifeLine design) and lifeline-lofi.html (grey wireframes),
+also copied to lifeline/public/prototype/ so the live site serves them at /prototype/lifeline-hifi.html.
 Every screen is a 375 x 812 frame; the plugin imports each one as its own Figma frame.
 The screens follow the built system: no map, no ID upload, no Google login, Home / SOS / Alerts / Profile.
 """
@@ -366,4 +367,8 @@ for key, th in THEMES.items():
 <div class="board">{frames}</div></body></html>'''
     out = Path(__file__).with_name(f'lifeline-{key}.html')
     out.write_text(doc, encoding='utf-8')
+    # Also served by the live app at /prototype/..., so Figma's html.to.design plugin can import it by URL.
+    hosted = Path(__file__).resolve().parents[3] / 'lifeline' / 'public' / 'prototype' / out.name
+    hosted.parent.mkdir(exist_ok=True)
+    hosted.write_text(doc, encoding='utf-8')
     print(out.name, len(S), 'screens', len(doc), 'bytes')
