@@ -252,7 +252,6 @@ docs/
 |---|---|
 | Kent Quizada | UI/UX Backend and Frontend Developer |
 | Jeneth Ardita | Documentation & Research Lead |
-| Alexandra Gadiano | Business Analyst & QA |
 | Fathima Laurena | Database Specialist |
 
 
