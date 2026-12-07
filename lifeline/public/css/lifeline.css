@@ -406,17 +406,32 @@ legend.form-label.fs-6 { font-size: 0.75rem !important; } /* beats Bootstrap's f
 }
 
 /* Bottom navigation: soft shadow and a square red SOS tab (design C1). */
+.ll-bottom-nav .nav-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
 .ll-bottom-nav .ll-sos .bi {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 42px;
-    height: 42px;
-    border-radius: 14px;
+    width: 36px;
+    height: 36px;
+    margin: 0;
+    border-radius: 10px;
+    font-size: 1.15rem;
+    line-height: 1;
     background: linear-gradient(160deg, var(--ll-red, #d32f2f) 0%, var(--ll-red-dark, #b71c1c) 100%);
-    color: #ffffff;
-    box-shadow: 0 6px 14px rgba(211, 47, 47, 0.35);
+    color: #fff;
+    box-shadow: 0 4px 10px rgba(211, 47, 47, 0.25);
     transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.ll-bottom-nav .ll-sos:hover .bi {
+    transform: translateY(-2px);
 }
 
 .ll-bottom-nav .ll-sos:hover .bi {
