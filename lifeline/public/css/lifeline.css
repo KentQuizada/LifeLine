@@ -429,6 +429,22 @@ legend.form-label.fs-6 { font-size: 0.75rem !important; } /* beats Bootstrap's f
     box-shadow: 0 4px 10px rgba(211, 47, 47, 0.25);
     transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
+/* adding hover to the 3 buttons */
+.ll-bottom-nav .nav-link:not(.ll-sos) {
+    transition: color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+}
+
+.ll-bottom-nav .nav-link:not(.ll-sos):hover,
+.ll-bottom-nav .nav-link:not(.ll-sos):focus-visible {
+    color: var(--ll-red, #d32f2f) !important;
+    background-color: rgba(211, 47, 47, 0.08) !important;
+    transform: translateY(-2px) !important;
+}
+
+.ll-bottom-nav .nav-link:not(.ll-sos):hover .bi,
+.ll-bottom-nav .nav-link:not(.ll-sos):focus-visible .bi {
+    color: var(--ll-red, #d32f2f) !important;
+}
 
 .ll-bottom-nav .ll-sos:hover .bi {
     transform: translateY(-2px);
