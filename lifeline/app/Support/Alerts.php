@@ -34,17 +34,36 @@ final class Alerts
         );
     }
 
-    /** A donor accepted: the requester can now see the donor's contact details (DEC-004). */
+    /**
+     * A donor accepted: the requester can now see the donor's contact details (DEC-004) and when the
+     * donor will be at the hospital (DEC-028).
+     */
     public static function donorAccepted(DonorMatch $match): void
+    {
+        $request = $match->bloodRequest;
+        $donor = $match->donor->user;
+        $when = $match->donate_at ? ' on '.$match->donateAtLabel() : '';
+
+        self::send(
+            $request->requester,
+            'Donor match found!',
+            "{$donor->first_name} {$donor->last_name} accepted your request {$request->reference_number} "
+                ."and will donate at {$request->hospital->name}{$when}. Contact info is shared on the request page.",
+            $request,
+        );
+    }
+
+    /** An accepted donor changed when they will donate (DEC-028). */
+    public static function donationRescheduled(DonorMatch $match): void
     {
         $request = $match->bloodRequest;
         $donor = $match->donor->user;
 
         self::send(
             $request->requester,
-            'Donor match found!',
-            "{$donor->first_name} {$donor->last_name} accepted your request {$request->reference_number}. "
-                .'Contact info is shared on the request page.',
+            'Donation time changed',
+            "{$donor->first_name} {$donor->last_name} will now donate for request {$request->reference_number} "
+                ."on {$match->donateAtLabel()} at {$request->hospital->name}.",
             $request,
         );
     }

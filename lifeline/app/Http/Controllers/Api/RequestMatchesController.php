@@ -33,6 +33,8 @@ class RequestMatchesController extends Controller
             'donor' => $match->status === 'accepted' ? [
                 'name' => $match->donor->user->first_name.' '.$match->donor->user->last_name,
                 'mobile_number' => $match->donor->user->mobile_number,
+                // When the donor will be at the hospital (DEC-028); null for older acceptances.
+                'donate_at' => $match->donateAtLabel(),
                 // Design D3 donor profile page (DEC-022).
                 'profile_url' => route('requests.donor', [$record->id, $match->id]),
             ] : null,

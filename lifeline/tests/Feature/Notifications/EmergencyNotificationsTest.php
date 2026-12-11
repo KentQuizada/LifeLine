@@ -120,7 +120,7 @@ class EmergencyNotificationsTest extends TestCase
         $bloodRequest = $this->submit();
         $match = $bloodRequest->matches()->first();
 
-        $this->actingAs($donor->user)->patch(route('matches.update', $match->id), ['answer' => 'accepted']);
+        $this->actingAs($donor->user)->patch(route('matches.update', $match->id), ['answer' => 'accepted', 'donate_at' => now()->addDay()->format('Y-m-d\TH:i')]);
 
         $this->assertDatabaseHas('notifications', [
             'user_id' => $this->requester->id,
@@ -146,7 +146,7 @@ class EmergencyNotificationsTest extends TestCase
         $accepted = $this->donor();
         $declined = $this->donor();
         $bloodRequest = $this->submit();
-        $bloodRequest->matches()->where('donor_id', $accepted->id)->first()->respond('accepted');
+        $bloodRequest->matches()->where('donor_id', $accepted->id)->first()->respond('accepted', now()->addDay());
         $bloodRequest->matches()->where('donor_id', $declined->id)->first()->respond('declined');
 
         $this->actingAs($this->requester)->patch(route('requests.status', $bloodRequest->id), ['status' => 'cancelled']);

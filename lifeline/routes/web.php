@@ -108,6 +108,9 @@ Route::middleware(['auth', 'verified', 'role:donor'])->group(function () {
     Route::post('/matches/{donorMatch}/withdraw', [DonorMatchController::class, 'withdraw'])
         ->where('donorMatch', '[0-9]{1,18}')
         ->name('matches.withdraw');
+    Route::patch('/matches/{donorMatch}/schedule', [DonorMatchController::class, 'reschedule'])
+        ->where('donorMatch', '[0-9]{1,18}')
+        ->name('matches.schedule');
     Route::patch('/availability', AvailabilityController::class)->name('availability.update');
     Route::get('/donations', [DonationController::class, 'index'])->name('donations.index');
     Route::post('/donations', [DonationController::class, 'store'])->name('donations.store');

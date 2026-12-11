@@ -76,6 +76,7 @@ CREATE TABLE `donor_matches` (
   `distance_km` decimal(6,2) NOT NULL,
   `status` enum('notified','accepted','declined','withdrawn') NOT NULL DEFAULT 'notified',
   `responded_at` timestamp NULL DEFAULT NULL,
+  `donate_at` datetime DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),

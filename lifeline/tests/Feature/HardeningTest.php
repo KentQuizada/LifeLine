@@ -209,7 +209,7 @@ class HardeningTest extends TestCase
         $match = DonorMatch::where('donor_id', $donor->id)->firstOrFail();
         $donor->forceFill(['verification_status' => 'rejected'])->save();
 
-        $this->actingAs($donor->user)->patch(route('matches.update', $match->id), ['answer' => 'accepted'])
+        $this->actingAs($donor->user)->patch(route('matches.update', $match->id), ['answer' => 'accepted', 'donate_at' => now()->addDay()->format('Y-m-d\TH:i')])
             ->assertSessionHas('error', 'Only verified donors can accept requests.');
 
         $this->assertSame('notified', $match->refresh()->status);

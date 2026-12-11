@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\Alerts;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -23,7 +24,10 @@ class DonorMatch extends Model
     /** Request statuses in which an accepted donor's donation can be recorded (DEC-022). */
     public const DONATION_REQUEST_STATUSES = ['donor_found', 'fulfilled'];
 
-    // status and responded_at change only through respond().
+    /** How far ahead a donor may schedule the donation (DEC-028). */
+    public const SCHEDULE_MAX_DAYS = 14;
+
+    // status, responded_at and donate_at change only through respond(), reschedule() and withdraw().
     protected $fillable = ['blood_request_id', 'donor_id', 'distance_km'];
 
     protected function casts(): array
@@ -31,21 +35,27 @@ class DonorMatch extends Model
         return [
             'distance_km' => 'decimal:2',
             'responded_at' => 'datetime',
+            'donate_at' => 'datetime',
         ];
     }
 
     /**
-     * The donor's one-time answer (DEC-016). The first acceptance moves the request from open to
-     * donor_found through changeStatus(), which writes the history row. Throws
+     * The donor's one-time answer (DEC-016). Accepting needs the time the donor will go to the hospital
+     * (DEC-028), which the requester's alert carries. The first acceptance moves the request from open
+     * to donor_found through changeStatus(), which writes the history row. Throws
      * InvalidArgumentException (with a message for the donor) when the answer is not allowed.
      */
-    public function respond(string $answer): void
+    public function respond(string $answer, ?CarbonInterface $donateAt = null): void
     {
         if (! in_array($answer, self::ANSWERS, true)) {
             throw new InvalidArgumentException('Unknown answer.');
         }
 
-        DB::transaction(function () use ($answer) {
+        if ($answer === 'accepted') {
+            self::checkSchedule($donateAt);
+        }
+
+        DB::transaction(function () use ($answer, $donateAt) {
             // Lock the request first, then this match (always in this order), so a cancel or a
             // second click cannot slip in between the checks and the save.
             $requestStatus = BloodRequest::whereKey($this->blood_request_id)->lockForUpdate()->value('status');
@@ -66,6 +76,7 @@ class DonorMatch extends Model
 
             $this->status = $answer;
             $this->responded_at = now();
+            $this->donate_at = $answer === 'accepted' ? $donateAt : null;
             $this->save();
 
             if ($answer === 'accepted' && $requestStatus === 'open') {
@@ -117,6 +128,56 @@ class DonorMatch extends Model
 
             DB::afterCommit(fn () => Alerts::donorWithdrew($this));
         });
+    }
+
+    /**
+     * An accepted donor changes when they will go to the hospital (DEC-028); the requester is told.
+     * Allowed while the request still looks for donors and before a donation is recorded.
+     */
+    public function reschedule(CarbonInterface $donateAt): void
+    {
+        self::checkSchedule($donateAt);
+
+        DB::transaction(function () use ($donateAt) {
+            // Same lock order as respond(): request first, then this match.
+            $requestStatus = BloodRequest::whereKey($this->blood_request_id)->lockForUpdate()->value('status');
+            $matchStatus = self::whereKey($this->id)->lockForUpdate()->value('status');
+
+            if ($matchStatus !== 'accepted') {
+                throw new InvalidArgumentException('Only an accepted request can be rescheduled.');
+            }
+
+            if (! in_array($requestStatus, BloodRequest::LOOKING_FOR_DONORS, true)) {
+                throw new InvalidArgumentException('This request is already closed.');
+            }
+
+            if ($this->donation()->exists()) {
+                throw new InvalidArgumentException('Your donation for this request is already recorded.');
+            }
+
+            $this->donate_at = $donateAt;
+            $this->save();
+
+            DB::afterCommit(fn () => Alerts::donationRescheduled($this));
+        });
+    }
+
+    /** "Sat, Dec 12, 9:00 AM", the way donors and requesters see a donation time. */
+    public function donateAtLabel(): ?string
+    {
+        return $this->donate_at?->format('D, M j, g:i A');
+    }
+
+    /** A donation time must be given, in the future and within SCHEDULE_MAX_DAYS (DEC-028). */
+    private static function checkSchedule(?CarbonInterface $donateAt): void
+    {
+        if ($donateAt === null) {
+            throw new InvalidArgumentException('Choose when you can go to the hospital.');
+        }
+
+        if ($donateAt->isPast() || $donateAt->gt(now()->addDays(self::SCHEDULE_MAX_DAYS))) {
+            throw new InvalidArgumentException('Choose a time within the next '.self::SCHEDULE_MAX_DAYS.' days.');
+        }
     }
 
     /**

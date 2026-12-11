@@ -40,6 +40,12 @@
     <h2 class="ll-section-label">Contact</h2>
     <div class="card shadow-sm mb-3">
         <div class="card-body">
+            @if ($match->donate_at)
+                {{-- DEC-028: when the donor will be at the hospital. --}}
+                <p class="mb-2 text-success fw-semibold">
+                    <i class="bi bi-calendar-check" aria-hidden="true"></i> Will donate on {{ $match->donateAtLabel() }}
+                </p>
+            @endif
             <p class="mb-2 fw-semibold">{{ $user->mobile_number }}</p>
             <div class="d-flex gap-2">
                 <a href="tel:{{ $user->mobile_number }}" class="btn btn-success flex-fill">

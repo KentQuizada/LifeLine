@@ -97,7 +97,7 @@ class RequestMatchesTest extends TestCase
         ]);
         $bloodRequest = $this->request();
         $bloodRequest->matchDonors();
-        $bloodRequest->matches()->where('donor_id', $accepting->id)->first()->respond('accepted');
+        $bloodRequest->matches()->where('donor_id', $accepting->id)->first()->respond('accepted', now()->addDay());
         $bloodRequest->matches()->where('donor_id', $far->id)->first()->respond('declined');
 
         $response = $this->actingAs($this->requester)

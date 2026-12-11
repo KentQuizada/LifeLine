@@ -52,6 +52,15 @@
             header.append(tile, who, element('span', 'badge ' + (BADGES[match.status] || 'text-bg-secondary'), match.status_label));
             item.append(header);
 
+            if (match.donor && match.donor.donate_at) {
+                // DEC-028: when the donor will be at the hospital.
+                const when = element('div', 'mt-2 small fw-semibold text-success');
+                const icon = element('i', 'bi bi-calendar-check');
+                icon.setAttribute('aria-hidden', 'true');
+                when.append(icon, document.createTextNode(' Will donate on ' + match.donor.donate_at));
+                item.append(when);
+            }
+
             if (match.donor) {
                 const contact = element('div', 'mt-2 d-flex flex-wrap align-items-center gap-2');
                 contact.append(

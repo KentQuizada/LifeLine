@@ -54,7 +54,7 @@ class DemoScriptTest extends TestCase
         $this->getJson(route('api.notifications.index'))->assertOk()->assertJsonPath('data.0.title', 'Critical request: AB+ blood needed');
         $this->get(route('alerts.index'))->assertOk();
         $this->get(route('matches.index'))->assertOk()->assertSee('AB+ blood · 2 unit(s)');
-        $this->patch(route('matches.update', $match->id), ['answer' => 'accepted'])->assertRedirect(route('matches.index'));
+        $this->patch(route('matches.update', $match->id), ['answer' => 'accepted', 'donate_at' => now()->addDay()->format('Y-m-d\TH:i')])->assertRedirect(route('matches.index'));
         $this->postJson(route('api.notifications.read'))->assertOk();
 
         // 4. Requester: donor found, contact shared, alert received, then fulfilled.

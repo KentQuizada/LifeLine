@@ -47,7 +47,10 @@ class DonorAnswersTest extends TestCase
     {
         return $this->actingAs($this->donor->user)
             ->from(route('matches.index'))
-            ->patch(route('matches.update', ($match ?? $this->match)->id), ['answer' => $answer]);
+            ->patch(route('matches.update', ($match ?? $this->match)->id), [
+                'answer' => $answer,
+                'donate_at' => $answer === 'accepted' ? now()->addDay()->setTime(9, 0)->format('Y-m-d\TH:i') : null,
+            ]);
     }
 
     public function test_requests_for_you_shows_the_request_but_no_private_details_before_accepting(): void
@@ -103,7 +106,7 @@ class DonorAnswersTest extends TestCase
         $secondDonor = Donor::factory()->create(['verification_status' => 'verified']);
         $secondMatch = $this->bloodRequest->matches()->create(['donor_id' => $secondDonor->id, 'distance_km' => 4]);
 
-        $this->actingAs($secondDonor->user)->patch(route('matches.update', $secondMatch->id), ['answer' => 'accepted']);
+        $this->actingAs($secondDonor->user)->patch(route('matches.update', $secondMatch->id), ['answer' => 'accepted', 'donate_at' => now()->addDay()->format('Y-m-d\TH:i')]);
 
         $this->assertSame('accepted', $secondMatch->fresh()->status);
         $this->assertSame('donor_found', $this->bloodRequest->fresh()->status);
@@ -170,7 +173,7 @@ class DonorAnswersTest extends TestCase
         $otherDonor = Donor::factory()->create();
 
         $this->actingAs($otherDonor->user)
-            ->patch(route('matches.update', $this->match->id), ['answer' => 'accepted'])
+            ->patch(route('matches.update', $this->match->id), ['answer' => 'accepted', 'donate_at' => now()->addDay()->format('Y-m-d\TH:i')])
             ->assertNotFound();
 
         $this->assertSame('notified', $this->match->fresh()->status);

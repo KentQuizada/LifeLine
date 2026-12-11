@@ -119,6 +119,7 @@ erDiagram
         decimal distance_km
         enum status
         timestamp responded_at
+        datetime donate_at
         timestamp created_at
         timestamp updated_at
     }
@@ -261,6 +262,7 @@ Index: (donor_id, donated_on).
 | distance_km | DECIMAL(6,2) | NOT NULL, approximate |
 | status | ENUM('notified','accepted','declined','withdrawn') | NOT NULL, default 'notified'; `withdrawn` added 2026-11-17 (DEC-022) |
 | responded_at | TIMESTAMP | NULL |
+| donate_at | DATETIME | NULL; when an accepted donor will be at the hospital, shown to the requester; added 2026-12-11 (DEC-028) |
 | created_at / updated_at | TIMESTAMP | NULL |
 
 Unique: (blood_request_id, donor_id) — a donor is matched once per request.

@@ -56,7 +56,7 @@ class DonationAndWithdrawalTest extends TestCase
         $donor ??= $this->donor();
         $this->bloodRequest->matchDonors();
         $match = $this->bloodRequest->matches()->where('donor_id', $donor->id)->firstOrFail();
-        $match->respond('accepted');
+        $match->respond('accepted', now()->addDay());
 
         return $match->refresh();
     }
