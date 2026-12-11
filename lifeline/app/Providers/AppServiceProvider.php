@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\BloodRequest;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Mail;
@@ -42,6 +44,21 @@ class AppServiceProvider extends ServiceProvider
 
         // Pagination links styled for Bootstrap instead of Tailwind.
         Paginator::useBootstrapFive();
+
+        // DEC-032: the free hosts run no scheduler, so after a web page has been sent (the visitor never waits),
+        // close the requests that found no donor in time, at most once every 10 minutes per server.
+        // Not in the console or the tests: there the lifeline:expire-requests command does it.
+        if (! $this->app->runningInConsole()) {
+            $this->app->terminating(function () {
+                try {
+                    if (Cache::add('lifeline:expire-requests', true, now()->addMinutes(10))) {
+                        BloodRequest::expireStale();
+                    }
+                } catch (\Throwable $exception) {
+                    report($exception);
+                }
+            });
+        }
 
         // Online (APP_ENV=production) every link and form uses https, even behind the host's proxy.
         if ($this->app->isProduction()) {

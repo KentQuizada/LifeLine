@@ -11,6 +11,12 @@ return [
     // How many of the nearest eligible donors one matching run adds (DEC-016).
     'match_limit' => 10,
 
+    // DEC-032: a request still "Looking for donors" this many hours after its last status change closes by
+    // itself as Expired, so the map and the donors' alerts show only needs that are still current. The
+    // requester is told and can send it again with one tap. Requests with an accepted donor never expire.
+    // 0 turns this off.
+    'request_expiry_hours' => (int) env('REQUEST_EXPIRY_HOURS', 72),
+
     // Live map (DEC-030, Google Maps). Default centre when the browser location is unknown: Butuan City.
     // The page asks for fresh data every refresh_seconds while it is open and visible.
     'map' => [

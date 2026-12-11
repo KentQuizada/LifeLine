@@ -47,6 +47,21 @@ class SubmitRequestTest extends TestCase
             ->assertSee('Final compatibility and eligibility are confirmed by healthcare professionals.');
     }
 
+    /** DEC-031: the form can pick the hospital nearest to the device; the browser does the maths. */
+    public function test_sos_form_can_pick_the_nearest_hospital(): void
+    {
+        Hospital::factory()->create(['name' => 'Butuan Medical Center', 'latitude' => 8.961973, 'longitude' => 125.586108]);
+
+        $this->actingAs(User::factory()->create(['role' => 'requester']))
+            ->get('/requests/new')
+            ->assertOk()
+            ->assertSee('Nearest to me')
+            ->assertSee('data-nearest-hospital', false)
+            ->assertSee('data-name="Butuan Medical Center"', false)
+            ->assertSee('data-lat="8.961973" data-lng="125.586108"', false)
+            ->assertSee('js/nearest-hospital.js', false);
+    }
+
     #[DataProvider('appRoles')]
     public function test_donors_and_requesters_can_submit_a_request(string $role): void
     {

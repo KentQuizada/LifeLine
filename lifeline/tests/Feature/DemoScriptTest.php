@@ -26,7 +26,7 @@ class DemoScriptTest extends TestCase
     public function test_the_demo_script_runs_end_to_end_on_a_fresh_database(): void
     {
         $this->seed();
-        $hospital = Hospital::where('name', 'Sample General Hospital')->firstOrFail();
+        $hospital = Hospital::where('name', 'Manuel J. Santos Hospital')->firstOrFail();
 
         // 1. Public tracking page works without an account.
         $this->get(route('track'))->assertOk();

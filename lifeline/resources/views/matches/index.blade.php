@@ -46,7 +46,10 @@
 
                 <dl class="row small mb-2">
                     <dt class="col-5">Hospital</dt>
-                    <dd class="col-7">{{ $bloodRequest->hospital->name }}<br>{{ $bloodRequest->hospital->address }}</dd>
+                    <dd class="col-7">
+                        {{ $bloodRequest->hospital->name }}<br>{{ $bloodRequest->hospital->address }}
+                        @include('partials.hospital-links', ['hospital' => $bloodRequest->hospital])
+                    </dd>
                     <dt class="col-5">Requested</dt>
                     <dd class="col-7">{{ $bloodRequest->created_at->format('M j, Y g:i A') }}</dd>
                     @if ($match->status === 'accepted' && $match->donate_at)
@@ -64,12 +67,6 @@
                             <a href="tel:{{ $bloodRequest->requester->mobile_number }}">{{ $bloodRequest->requester->mobile_number }}</a>
                             · <a href="sms:{{ $bloodRequest->requester->mobile_number }}">SMS</a>
                         </dd>
-                        @if ($bloodRequest->hospital->contact_number)
-                            <dt class="col-5">Hospital phone</dt>
-                            <dd class="col-7 mb-0">
-                                <a href="tel:{{ $bloodRequest->hospital->contact_number }}">{{ $bloodRequest->hospital->contact_number }}</a>
-                            </dd>
-                        @endif
                     @endif
                 </dl>
 

@@ -20,6 +20,16 @@ Artisan::command('lifeline:seed-if-empty', function () {
     $this->call('db:seed', ['--force' => true]);
 })->purpose('Add the sample and demo data when the database is empty');
 
+// DEC-032: close requests that found no donor in time. Runs every 15 minutes where a scheduler runs
+// (php artisan schedule:work); online, where there is no scheduler, AppServiceProvider also runs it after
+// a page has been sent, at most every 10 minutes.
+Artisan::command('lifeline:expire-requests', function () {
+    $count = \App\Models\BloodRequest::expireStale();
+    $this->info("{$count} request(s) expired.");
+})->purpose('Close blood requests that found no donor within the expiry time');
+
+\Illuminate\Support\Facades\Schedule::command('lifeline:expire-requests')->everyFifteenMinutes()->withoutOverlapping();
+
 // DEC-029: make this app's own key pair for phone push notifications. Put the two lines in .env (local) or
 // the hosting settings (online). On Windows PHP, set OPENSSL_CONF first (docs/deployment.md).
 Artisan::command('lifeline:vapid-keys', function () {

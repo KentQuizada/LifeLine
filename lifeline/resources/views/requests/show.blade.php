@@ -35,7 +35,10 @@
                 <dt class="col-5">Urgency</dt>
                 <dd class="col-7">{{ ucfirst($bloodRequest->urgency) }}</dd>
                 <dt class="col-5">Hospital</dt>
-                <dd class="col-7">{{ $bloodRequest->hospital->name }}</dd>
+                <dd class="col-7">
+                    {{ $bloodRequest->hospital->name }}
+                    @include('partials.hospital-links', ['hospital' => $bloodRequest->hospital])
+                </dd>
                 <dt class="col-5">Patient</dt>
                 <dd class="col-7">{{ $bloodRequest->patient_name }}</dd>
                 @if ($bloodRequest->notes)
@@ -45,8 +48,37 @@
                 <dt class="col-5">Submitted</dt>
                 <dd class="col-7 mb-0">{{ $bloodRequest->created_at->format('M j, Y g:i A') }}</dd>
             </dl>
+            @if ($expiresAt = $bloodRequest->expiresAt())
+                {{-- DEC-032 --}}
+                <p class="small text-secondary mt-2 mb-0" data-expires-at>
+                    <i class="bi bi-hourglass-split" aria-hidden="true"></i>
+                    If no donor accepts, this request closes by itself on {{ $expiresAt->format('M j, g:i A') }}.
+                    Tap <strong>Find more donors</strong> to reach more people.
+                </p>
+            @endif
         </div>
     </div>
+
+    @if (in_array($bloodRequest->status, \App\Models\BloodRequest::LOOKING_FOR_DONORS, true))
+        {{-- DEC-032: spread the word (Messenger, Facebook, SMS). The patient's name is never shared. --}}
+        <div class="d-grid mb-3" data-share-request
+             data-title="Blood needed: {{ $bloodRequest->blood_type }}"
+             data-text="{{ $bloodRequest->blood_type }} blood needed, {{ $bloodRequest->units }} {{ \Illuminate\Support\Str::plural('unit', $bloodRequest->units) }} ({{ ucfirst($bloodRequest->urgency) }}) at {{ $bloodRequest->hospital->name }}, Butuan City. Can you donate or share? Track it on LifeLine, reference {{ $bloodRequest->reference_number }}:"
+             data-url="{{ route('track', ['reference' => $bloodRequest->reference_number]) }}">
+            <button type="button" class="btn btn-primary">
+                <i class="bi bi-share-fill" aria-hidden="true"></i> Share this request
+            </button>
+            <div class="small text-secondary text-center mt-1" data-share-status role="status" aria-live="polite">
+                Shares the blood type, hospital and tracking link only, never the patient's name.
+            </div>
+        </div>
+    @else
+        <div class="d-grid mb-3">
+            <a href="{{ route('requests.create', ['again' => $bloodRequest->id]) }}" class="btn btn-outline-primary">
+                <i class="bi bi-arrow-repeat" aria-hidden="true"></i> Send this request again
+            </a>
+        </div>
+    @endif
 
     <h2 class="ll-section-label">Status history</h2>
     <ol class="list-group list-group-numbered shadow-sm mb-3">
@@ -115,4 +147,5 @@
     </p>
 
     <script src="{{ asset('js/matches.js') }}" defer></script>
+    <script src="{{ asset('js/share-request.js') }}" defer></script>
 @endsection

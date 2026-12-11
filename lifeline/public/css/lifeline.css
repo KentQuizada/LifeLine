@@ -627,3 +627,14 @@ legend.form-label.fs-6 { font-size: 0.75rem !important; } /* beats Bootstrap's f
 .ll-divicon > .ll-pin { transform: translate(-50%, calc(-100% - 6px)); }
 .ll-divicon-dot > .ll-pin-me { transform: translate(-50%, -50%); }
 .leaflet-container .ll-map-info { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+
+/* Following the device (DEC-031): the live "You are here" dot, the nearest hospital and its list row. */
+.ll-pin-me-live { animation: ll-me-pulse 2s ease-out infinite; }
+@keyframes ll-me-pulse {
+    0% { box-shadow: 0 0 0 2px #1565c0, 0 0 0 2px rgba(21, 101, 192, 0.45); }
+    100% { box-shadow: 0 0 0 2px #1565c0, 0 0 0 14px rgba(21, 101, 192, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .ll-pin-me-live { animation: none; } }
+.ll-pin-nearest { outline: 3px solid #1565c0; outline-offset: 1px; }
+.ll-legend-me { background: #1565c0; border: 2px solid #fff; box-shadow: 0 0 0 1px #1565c0; }
+.ll-nearest-first { border-left: 4px solid #1565c0; }

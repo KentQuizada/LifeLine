@@ -76,10 +76,11 @@ class LiveMapController extends Controller
             ->get(['hospital_id', 'blood_type', 'units', 'urgency', 'status', 'created_at'])
             ->groupBy('hospital_id');
 
-        $hospitals = Hospital::get(['id', 'name', 'type', 'latitude', 'longitude'])
+        $hospitals = Hospital::get(['id', 'name', 'type', 'latitude', 'longitude', 'contact_number'])
             ->map(fn (Hospital $hospital) => [
                 'name' => $hospital->name,
                 'type' => $hospital->type,
+                'phone' => $hospital->contact_number ?: null, // public hospital line, for tap-to-call (DEC-032)
                 'latitude' => (float) $hospital->latitude,
                 'longitude' => (float) $hospital->longitude,
                 'distance_km' => $distance($hospital->latitude, $hospital->longitude),

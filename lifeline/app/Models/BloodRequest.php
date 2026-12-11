@@ -147,6 +147,53 @@ class BloodRequest extends Model
     }
 
     /**
+     * DEC-032: closes every request that has been "Looking for donors" (open, no accepted donor) for longer
+     * than lifeline.request_expiry_hours since its last status change. Goes through changeStatus(), so the
+     * history is written and the requester and notified donors are told. Returns how many were closed.
+     */
+    public static function expireStale(): int
+    {
+        $hours = (int) config('lifeline.request_expiry_hours');
+        if ($hours <= 0) {
+            return 0;
+        }
+
+        $cutoff = now()->subHours($hours);
+        $expired = 0;
+
+        self::where('status', 'open')
+            ->where('created_at', '<=', $cutoff)
+            ->whereDoesntHave('history', fn ($query) => $query->where('created_at', '>', $cutoff))
+            ->orderBy('id')
+            ->each(function (self $request) use ($hours, &$expired) {
+                try {
+                    $request->changeStatus('expired', null,
+                        "No donor accepted within {$hours} hours. Send the request again if blood is still needed.");
+                    $expired++;
+                } catch (InvalidArgumentException) {
+                    // A donor accepted or the requester closed it at the same moment: nothing to do.
+                }
+            });
+
+        return $expired;
+    }
+
+    /** DEC-032: when this request closes by itself if no donor accepts, or null when it will not. */
+    public function expiresAt(): ?\Illuminate\Support\Carbon
+    {
+        $hours = (int) config('lifeline.request_expiry_hours');
+        if ($hours <= 0 || $this->status !== 'open') {
+            return null;
+        }
+
+        $lastChange = $this->relationLoaded('history')
+            ? $this->history->max('created_at')
+            : $this->history()->max('created_at');
+
+        return \Illuminate\Support\Carbon::parse($lastChange ?? $this->created_at)->addHours($hours);
+    }
+
+    /**
      * donor_found back to open, only when the last accepted donor withdrew (DonorMatch::withdraw(), DEC-022).
      * Kept out of TRANSITIONS so requesters and admins can never reopen a request themselves.
      */

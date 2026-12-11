@@ -25,15 +25,9 @@ class DatabaseSeeder extends Seeder
         ]);
         Administrator::create(['user_id' => $admin->id, 'position' => 'System Administrator']);
 
-        // Clearly fake hospitals until the team supplies verified names (DEC-010).
-        $hospitals = collect([
-            ['name' => 'Sample General Hospital', 'type' => 'hospital', 'latitude' => 8.947500, 'longitude' => 125.540600],
-            ['name' => 'Sample Medical Center', 'type' => 'hospital', 'latitude' => 8.955000, 'longitude' => 125.528000],
-            ['name' => 'Sample City Blood Bank', 'type' => 'blood_bank', 'latitude' => 8.940000, 'longitude' => 125.550000],
-        ])->map(fn (array $hospital) => Hospital::create($hospital + [
-            'address' => 'Sample address (replace with real data)',
-            'city' => 'Butuan City',
-        ]));
+        // Real Butuan City hospitals and the Red Cross blood center (DEC-031).
+        $hospitals = collect(ButuanHospitals::ALL)
+            ->map(fn (array $hospital) => Hospital::create($hospital + ['city' => 'Butuan City']));
 
         $donors = Donor::factory()->count(30)->create();
         Donor::where('verification_status', 'verified')->update(['verified_by' => $admin->id, 'verified_at' => now()]);
@@ -92,7 +86,7 @@ class DatabaseSeeder extends Seeder
             'mobile_number' => '09170000001',
         ]);
 
-        // Verified, available O- donor (can give to every type) close to Sample General Hospital, no recent donation.
+        // Verified, available O- donor (can give to every type) close to Manuel J. Santos Hospital, no recent donation.
         $donor = Donor::factory()->for(User::factory()->state([
             'role' => 'donor',
             'first_name' => 'Demo',

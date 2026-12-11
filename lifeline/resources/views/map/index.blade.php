@@ -18,7 +18,8 @@
         <span class="ll-live-dot small fw-semibold" data-live-badge><span aria-hidden="true"></span>Live</span>
     </div>
     <p class="small text-secondary mb-2">
-        Blood requests at hospitals and available donors near you, by blood type. Donor areas are approximate
+        Tap <strong>Near me</strong> and the map follows you: the nearest hospitals and blood banks update as you move.
+        Blood requests show at hospitals, and available donors by blood type. Donor areas are approximate
         (about 1 km); names and homes are never shown.
     </p>
 
@@ -39,7 +40,7 @@
                 </select>
             </div>
             <div class="col-5 d-grid">
-                <button type="button" class="btn btn-sm btn-outline-danger" data-use-location>
+                <button type="button" class="btn btn-sm btn-outline-danger" data-use-location aria-pressed="false">
                     <i class="bi bi-crosshair" aria-hidden="true"></i> Near me
                 </button>
             </div>
@@ -52,9 +53,13 @@
             <span><span class="ll-legend-swatch ll-legend-request" aria-hidden="true"></span>Hospital with blood requests</span>
             <span><span class="ll-legend-swatch ll-legend-hospital" aria-hidden="true"></span>Hospital / blood bank</span>
             <span><span class="ll-legend-swatch ll-legend-donor" aria-hidden="true"></span>Donors (blood type × count)</span>
+            <span><span class="ll-legend-swatch ll-legend-me" aria-hidden="true"></span>You (live)</span>
         </div>
 
         <div class="d-flex flex-wrap gap-1 mb-3" data-type-summary aria-label="Available donors by blood type"></div>
+
+        <h2 class="ll-section-label">Hospitals near you now</h2>
+        <ul class="list-group shadow-sm mb-3" data-nearest-list></ul>
 
         <h2 class="ll-section-label">Blood requests now</h2>
         <ul class="list-group shadow-sm mb-3" data-request-list></ul>

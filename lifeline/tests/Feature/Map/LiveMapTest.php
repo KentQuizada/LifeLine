@@ -77,6 +77,17 @@ class LiveMapTest extends TestCase
             ->assertSee('data-request-list', false);
     }
 
+    /** DEC-031: "Near me" follows the device and lists the hospitals nearest to where the user is now. */
+    public function test_the_map_page_has_near_me_and_the_nearest_hospitals_list(): void
+    {
+        $this->actingAs($this->requester)->get(route('map'))
+            ->assertOk()
+            ->assertSee('data-use-location aria-pressed="false"', false)
+            ->assertSee('Hospitals near you now')
+            ->assertSee('data-nearest-list', false)
+            ->assertSee('You (live)');
+    }
+
     public function test_the_map_tab_is_in_the_bottom_navigation(): void
     {
         $this->actingAs($this->requester)->get(route('home'))

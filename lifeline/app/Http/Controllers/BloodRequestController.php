@@ -14,11 +14,20 @@ use InvalidArgumentException;
 /** Emergency blood requests made by a signed-in donor or requester (design D1, D2). */
 class BloodRequestController extends Controller
 {
-    public function create(): View
+    public function create(Request $request): View
     {
+        // DEC-032 "Send again": ?again=<id> fills the form from one of the user's own closed requests.
+        // Looked up through the user's own requests, so other people's ids fill nothing.
+        $again = $request->integer('again')
+            ? $request->user()->bloodRequests()
+                ->whereNotIn('status', BloodRequest::LOOKING_FOR_DONORS)
+                ->find($request->integer('again'), ['blood_type', 'units', 'urgency', 'hospital_id', 'patient_name', 'notes'])
+            : null;
+
         return view('requests.create', [
-            'hospitals' => Hospital::orderBy('name')->get(['id', 'name']),
+            'hospitals' => Hospital::orderBy('name')->get(['id', 'name', 'latitude', 'longitude']),
             'bloodTypes' => Donor::BLOOD_TYPES,
+            'again' => $again?->only(['blood_type', 'units', 'urgency', 'hospital_id', 'patient_name', 'notes']) ?? [],
         ]);
     }
 
