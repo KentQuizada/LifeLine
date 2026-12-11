@@ -3,8 +3,9 @@
 Test cases for the nine required test categories, with expected and actual results.
 
 - **Automated** cases run in PHPUnit (`cd lifeline && php artisan test`). The evidence column names the test class and
-  method. Actual results are from the run on **2026-11-17**: **462 tests, 1,457 assertions, 0 failures**
-  (full list: [automated-test-results.txt](automated-test-results.txt)).
+  method. Latest full run: **2026-12-08**, **472 tests, 1,500 assertions, 0 failures**
+  (full list: [automated-test-results.txt](automated-test-results.txt)). The map screens were removed afterwards on
+  the instructor's request (DEC-023); rows about the map are kept for the record and marked "Removed".
 - **Manual** cases (`MAN-…`) were run in a browser on 2026-11-17 against `php artisan serve` with the sample data, at
   375 px (phone) and 1280 px (laptop) widths.
 - **Not run** cases need people (usability testing) or the team's own setup (real email inbox). Their actual result stays
@@ -17,10 +18,10 @@ Abbreviations: P = pass, F = fail, NR = not run yet.
 | ID | Feature | Steps | Expected | Actual | Result | Evidence |
 |---|---|---|---|---|---|---|
 | FUN-01 | Donor profile | Donor edits name, mobile, blood type, weight, city | Saved; a changed blood type sends the donor back to admin verification | As expected | P | `EditProfileTest` |
-| FUN-02 | Availability | Donor toggles availability on Home | Saved; unavailable donors leave the map and matching | As expected | P | `AvailabilityTest`, `SearchableDonorsTest` |
+| FUN-02 | Availability | Donor toggles availability on Home | Saved; unavailable donors leave matching | As expected | P | `AvailabilityTest`, `SearchableDonorsTest` |
 | FUN-03 | Donation history | Donor adds and removes a self-reported donation | Saved; one per date; only own records | As expected | P | `DonationHistoryTest` |
 | FUN-04 | Donor map | Requester opens Map, filters O-, presses Near me | Approximate circles, list with whole-km distances, hospitals nearest first | As expected | P | Removed: map screens taken out on the instructor's request (DEC-023) |
-| FUN-05 | Location capture | Donor taps the map in Edit profile and saves | Coordinates saved rounded to 2 decimals (about 1 km) | As expected | P | `DonorLocationTest`, MAN-03 |
+| FUN-05 | Location capture | Donor uses the device location or picks the nearest hospital in Edit profile and saves | Coordinates saved rounded to 2 decimals (about 1 km) | As expected | P | `DonorLocationTest` (the tap-the-map picker of MAN-03 was removed, DEC-023) |
 | FUN-06 | Alerts | Donor opens Alerts, marks all read | Today/Earlier groups, unread badge clears | As expected | P | `AlertsTabTest`, MAN-02 |
 | FUN-07 | Admin dashboard | Admin opens Dashboard | Number cards and 3 charts load | As expected | P | `AdminDashboardTest`, MAN-04 |
 | FUN-08 | Hospital management | Admin adds, edits, deletes a hospital | CRUD works; a hospital with requests cannot be deleted | As expected | P | `HospitalsAndReportsTest` |
@@ -65,7 +66,7 @@ Collection: [api-tests.http](api-tests.http).
 | VAL-02 | SOS form with missing fields, 0 or 11 units, unknown hospital | Field errors | As expected | P | `SubmitRequestTest::test_invalid_requests_are_rejected` |
 | VAL-03 | Try to set status, reference or requester from the SOS form | Ignored | Ignored | P | `SubmitRequestTest::test_status_reference_and_requester_cannot_be_set_from_the_form` |
 | VAL-04 | Donor location outside the Philippines, or latitude without longitude | Field errors | As expected | P | `DonorLocationTest` |
-| VAL-05 | Map filter with blood type `Z+`, latitude without longitude | 422 with field errors | As expected | P | `DonorMapTest::test_invalid_filters_are_rejected_as_json` |
+| VAL-05 | Map filter with blood type `Z+`, latitude without longitude | 422 with field errors | As expected | P | Removed: map screens taken out on the instructor's request (DEC-023) |
 | VAL-06 | Admin override without a reason, or to "Donor found" | Field errors; status unchanged | As expected | P | `RequestOverrideTest` |
 | VAL-07 | Hospital with a taken name, wrong type, latitude 40.7, empty address | Field errors | As expected | P | `HospitalsAndReportsTest::test_hospital_validation` |
 | VAL-08 | Report date range with "to" before "from" | Field error | As expected | P | `HospitalsAndReportsTest` |
@@ -124,7 +125,7 @@ Collection: [api-tests.http](api-tests.http).
 | MAT-06 | Find more donors | Adds only donors not matched yet, and notifies only them | As expected | P | `MatchDonorsTest`, `EmergencyNotificationsTest::test_find_more_donors_notifies_only_the_new_donors` |
 | MAT-07 | Accept / decline once; answer a closed request | Second answer and closed request refused | As expected | P | `DonorAnswersTest` |
 | MAT-08 | Contact details before and after acceptance | Hidden before, shown both ways after | As expected | P | `DonorAnswersTest`, `RequestMatchesTest` |
-| MAT-09 | Medical disclaimer | Shown on matches, request form, profile, map, email | As expected | P | `SubmitRequestTest`, MAN-01 |
+| MAT-09 | Medical disclaimer | Shown on matches, request form, profile, email (and the map until it was removed, DEC-023) | As expected | P | `SubmitRequestTest`, MAN-01 |
 
 ## 9. Usability testing
 
@@ -133,7 +134,7 @@ Collection: [api-tests.http](api-tests.http).
 | USE-01 | Participants do tasks T1–T7 and answer the SUS | Mean SUS score reported with number of participants | — | NR | Team to run [sus-questionnaire.md](sus-questionnaire.md) with real participants |
 | USE-02 | Phone width 375 px: Map, Alerts, Edit profile | No sideways scrolling; controls usable | Page width 375 px on all three | P | MAN-01 – MAN-03 |
 | USE-03 | Laptop width 1280 px: admin pages | All admin pages load; tables fit or scroll inside their box | All 12 admin pages 200 | P | MAN-04 |
-| USE-04 | Location permission denied | Map still works from Butuan City; message explains what to do | As expected | P | MAN-01 |
+| USE-04 | Location permission denied | Map still works from Butuan City; message explains what to do | As expected | P | Removed: map screens taken out on the instructor's request (DEC-023) |
 
 ## Manual browser checks (2026-11-17)
 
@@ -146,4 +147,4 @@ Collection: [api-tests.http](api-tests.http).
 | MAN-05 | `App\Support\Alerts::send()` for a sample donor with `MAIL_MAILER=smtp`, received by a local SMTP test mailbox on port 2525 | One message saved with the From, To and Subject above, the "Open LifeLine" link and the medical disclaimer |
 | MAN-06 | Demo donor at 375 px after the M3.2 fixes: Home colours, a throwaway `data-submit-once` form submitted twice, Track box with a pasted reference `  ll-261117-abc234  ` | Hero gradient starts at #c62828 with white stat text; switch on = white track, green knob; off = #6c757d track; second submit blocked and button disabled; reference trimmed and accepted by the pattern |
 | MAN-08 | Requester and demo donor at 375 px (system completion): Home, new O- request, donor accepts, requester opens View donor and presses Record donation; /no-such-page; /offline.html; unread-count API | Home "Donors near you": 16 donors within 10 km, map tiles and circles drawn; service worker active (/sw.js); donor accepted, "I can no longer donate" shown; D3 page showed name, O-, 0 donations, 2 km, Call/SMS; after Record donation: "Donation recorded", count 1, last donation Nov 17, 2026; 404 page with LifeLine styling; offline page 200; unread count JSON |
-| MAN-07 | Keyboard-only walkthrough (Tab, Shift+Tab, Enter, Space) of register, login, Home, emergency request, Requests for you, Alerts and Map | **Not run yet: a team member does this and writes what they observed** |
+| MAN-07 | Keyboard-only walkthrough (Tab, Shift+Tab, Enter, Space) of register, login, Home, emergency request, Requests for you and Alerts | **Not run yet: a team member does this and writes what they observed** |

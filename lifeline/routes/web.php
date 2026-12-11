@@ -47,7 +47,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
         ->middleware(['signed', 'throttle:6,1,verify-email'])
         ->name('verification.verify');
-    Route::post('/email/verification-notification', [EmailVerificationController::class, 'send'])
+    // Wrong tries are also capped per code in the database (EmailVerificationController::verifyCode).
+    Route::post('/email/verify/code', [EmailVerificationController::class, 'verifyCode'])
+        ->middleware('throttle:10,1,verification-code')
+        ->name('verification.code');
+    Route::post('/email/verification-notification',[EmailVerificationController::class, 'send'])
         ->middleware('throttle:6,1,verification-send')
         ->name('verification.send');
     Route::put('/email/verify/address', [EmailVerificationController::class, 'updateEmail'])

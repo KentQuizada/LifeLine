@@ -12,11 +12,15 @@ For the hands-on evaluation. About 10 minutes. The same steps run automatically 
    php artisan migrate:fresh --seed
    ```
 3. Start the app: `php artisan serve` and open http://127.0.0.1:8000.
-4. The map tiles need internet. Without internet the map area is blank, but the donor and hospital lists still work.
-5. Emails are written to `lifeline/storage/logs/laravel.log` (`MAIL_MAILER=log`). To show real emails, set the
-   team's SMTP or Mailtrap details in `lifeline/.env`.
+4. Emails are written to `lifeline/storage/logs/laravel.log` (`MAIL_MAILER=log`). To show real emails, set the
+   team's SMTP or Mailtrap details in `lifeline/.env`. Demo addresses (`@lifeline.test`) never get alert emails.
 
-Every demo account uses the password `password`.
+Every demo account uses the password `password` on a laptop.
+
+**Live site instead of a laptop:** https://lifeline-seven-tau.vercel.app. Online, the demo accounts use the private
+`SEED_PASSWORD`, and the database cannot be reset with one command. So **do not press "Record donation" while
+rehearsing online**: it starts Demo Donor's 3-month waiting period, so they stop getting matched, and a donation
+recorded from a request cannot be deleted. Keep the laptop ready as a backup.
 
 | Account | Email | Role |
 |---|---|---|
@@ -30,13 +34,12 @@ Use the browser's phone view (F12 → device toolbar, 375 px) to show the mobile
 
 ## 1. Requester asks for blood (window A)
 
-1. Log in as **requester@lifeline.test**. Show the Home screen and the bottom navigation.
-2. **Map** tab: available donors appear as approximate red circles (about 1 km) and in a list with rounded distances.
-   Filter by **O-**. Press **Near me** and deny the permission: the map falls back to Butuan City. Tap the map to search
-   from another point. Point out that no names or exact homes are shown.
-3. **SOS** tab: blood type **AB+**, 2 units, **Critical**, hospital **Sample General Hospital**, patient name. Submit.
-4. The Request sent screen shows the **reference number** (format `LL-YYMMDD-XXXXXX`). Copy it.
-   The page lists the potential donors (waiting for reply). Read the medical disclaimer.
+1. Log in as **requester@lifeline.test**. Show the Home screen and the bottom navigation
+   (**Home · SOS · Alerts · Profile**). There is no map: it was removed on the instructor's request (DEC-023).
+2. **SOS** tab: blood type **AB+**, 2 units, **Critical**, hospital **Sample General Hospital**, patient name. Submit.
+3. The Request sent screen shows the **reference number** (format `LL-YYMMDD-XXXXXX`). Copy it.
+   The page lists the potential donors (waiting for reply). Each one shows only "Potential donor", a blood type and a
+   rounded distance: no name or number until the donor accepts. Read the medical disclaimer.
 
 ## 2. Track without logging in
 
@@ -48,8 +51,8 @@ Use the browser's phone view (F12 → device toolbar, 375 px) to show the mobile
 1. Log in as **donor@lifeline.test**. The **Alerts** tab has a red badge: "Critical request: AB+ blood needed".
 2. Open the alert → **Requests for you** → **Accept**. The requester's name and mobile number are now visible to the donor.
 3. Back in Alerts, press **Mark all as read**: the badge disappears.
-4. **Profile → Edit profile**: show the location picker (Use my current location / tap the map), the location sharing switch,
-   and the email notifications switch.
+4. **Profile → Edit profile**: show the approximate location (**Use my current location**, or choose the hospital nearest
+   to you; kept at about 1 km), the location sharing switch, and the email notifications switch.
 
 ## 4. Requester sees the match (window A)
 
@@ -81,5 +84,7 @@ Use the browser's phone view (F12 → device toolbar, 375 px) to show the mobile
 ## If something goes wrong
 
 - "SQLSTATE[HY000] [2002]": MySQL is not running. Start it in XAMPP.
-- Blank map area: no internet for the map tiles. The lists below the map still work.
-- Login fails for a demo account: run `php artisan migrate:fresh --seed` again.
+- Login fails for a demo account: run `php artisan migrate:fresh --seed` again. Online, check that you used
+  `SEED_PASSWORD`.
+- The donor gets no alert: Demo Donor may have donated in the last 3 months. On the laptop, reseed. Online, switch to
+  the laptop.

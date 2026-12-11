@@ -25,6 +25,11 @@ return [
     // new accounts count as verified at sign-up. Keep it off wherever real email works.
     'auto_verify_email' => (bool) env('AUTO_VERIFY_EMAIL', false),
 
+    // The 6-digit email verification code: how long it works, and how many wrong tries it allows before
+    // the user must send a new one (5 tries out of a million codes makes guessing hopeless).
+    'email_code_minutes' => 15,
+    'email_code_max_attempts' => 5,
+
     // Demo and sample accounts use made-up addresses (@lifeline.test, @example.com). Emailing them only
     // bounces, and many bounces can get the Brevo account suspended, so alerts reach them in-app only.
     // The tests turn this off (phpunit.xml) because the factories use example.com addresses.

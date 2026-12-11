@@ -1,5 +1,5 @@
 LifeLine automated test results
-Run: 2026-11-17, branch main (system completion), PHP 8.2.29, MariaDB (XAMPP), database lifeline_test
+Run: 2026-12-08, branch main (34a2386), PHP 8.2.29, MariaDB (XAMPP), database lifeline_test
 Command: cd lifeline && php vendor/bin/phpunit --testdox
 
 PHPUnit 11.5.58 by Sebastian Bergmann and contributors.
@@ -7,16 +7,16 @@ PHPUnit 11.5.58 by Sebastian Bergmann and contributors.
 Runtime:       PHP 8.2.29
 Configuration: D:\ITE-18_LifeLine\lifeline\phpunit.xml
 
-...............................................................  63 / 462 ( 13%)
-............................................................... 126 / 462 ( 27%)
-............................................................... 189 / 462 ( 40%)
-............................................................... 252 / 462 ( 54%)
-............................................................... 315 / 462 ( 68%)
-............................................................... 378 / 462 ( 81%)
-............................................................... 441 / 462 ( 95%)
-.....................                                           462 / 462 (100%)
+...............................................................  63 / 472 ( 13%)
+............................................................... 126 / 472 ( 26%)
+............................................................... 189 / 472 ( 40%)
+............................................................... 252 / 472 ( 53%)
+............................................................... 315 / 472 ( 66%)
+............................................................... 378 / 472 ( 80%)
+............................................................... 441 / 472 ( 93%)
+...............................                                 472 / 472 (100%)
 
-Time: 00:34.749, Memory: 68.00 MB
+Time: 02:33.814, Memory: 68.00 MB
 
 Admin Dashboard (Tests\Feature\Admin\AdminDashboard)
  ✔ Admin pages load for admins only with data set "dashboard"
@@ -139,6 +139,9 @@ Bottom Nav (Tests\Feature\BottomNav)
  ✔ Profile tab is marked current on the profile page
  ✔ Admin pages have no bottom nav
 
+Brevo Mail (Tests\Feature\BrevoMail)
+ ✔ The brevo mailer uses the web api with the configured key
+
 Database Setup (Tests\Feature\Database\DatabaseSetup)
  ✔ Uses mariadb test database
  ✔ Only needed framework tables exist
@@ -146,6 +149,12 @@ Database Setup (Tests\Feature\Database\DatabaseSetup)
 
 Demo Script (Tests\Feature\DemoScript)
  ✔ The demo script runs end to end on a fresh database
+
+Deployment (Tests\Feature\Deployment)
+ ✔ Links use https behind the hosts proxy
+ ✔ The seeder uses the private online password when set
+ ✔ First start seeds an empty database and later starts do not
+ ✔ The production settings example is safe
 
 Distance (Tests\Unit\Distance)
  ✔ The same point is zero km away
@@ -206,18 +215,7 @@ Donor Location (Tests\Feature\Profile\DonorLocation)
  ✔ Turning sharing off drops a submitted location
  ✔ A form without location fields keeps the saved location
  ✔ Home asks a sharing donor without a location to set one
-
-Donor Map (Tests\Feature\Map\DonorMap)
- ✔ The map page loads for donors and requesters
- ✔ Guests and admins cannot use the map
- ✔ The map api uses the login session
- ✔ Only searchable donors with coordinates are listed
- ✔ Donors never see themselves
- ✔ Responses hold only approximate location and no identity
- ✔ Blood type filter and nearest first
- ✔ It falls back to the default centre when location is unknown
- ✔ Hospitals are listed with distance
- ✔ Invalid filters are rejected as json
+ ✔ Profile does not claim a location that was never saved
 
 Donor Verification (Tests\Feature\Admin\DonorVerification)
  ✔ Admin sees pending donors only
@@ -252,6 +250,11 @@ Edit Profile (Tests\Feature\Profile\EditProfile)
  ✔ Changing blood type on a pending donor keeps it pending
  ✔ Profile updates are rate limited
 
+Email Typo (Tests\Unit\EmailTypo)
+ ✔ Common provider typos get a suggestion
+ ✔ Any dot con becomes dot com
+ ✔ Real addresses pass
+
 Email Verification (Tests\Feature\Auth\EmailVerification)
  ✔ Unverified user is blocked from the app
  ✔ Verification notice is shown to unverified user
@@ -261,9 +264,15 @@ Email Verification (Tests\Feature\Auth\EmailVerification)
  ✔ Link for another user is rejected
  ✔ Unsigned link is rejected
  ✔ Verification email can be resent
+ ✔ Unverified user can correct a mistyped email
+ ✔ Corrected email must be free and not a typo
+ ✔ Verified user cannot change the email here
+ ✔ Verify page offers the spam tip and the change form
 
 Emergency Notifications (Tests\Feature\Notifications\EmergencyNotifications)
  ✔ A new request notifies each matched donor in app and by email
+ ✔ Made up demo addresses get in app alerts but no email
+ ✔ Reserved test domains are recognised
  ✔ Donors who turned notifications off get in app alerts only
  ✔ Find more donors notifies only the new donors
  ✔ An acceptance notifies the requester
@@ -325,7 +334,9 @@ Login (Tests\Feature\Auth\Login)
 
 Match Donors (Tests\Feature\Matching\MatchDonors)
  ✔ Matches compatible donors nearest first
- ✔ Only searchable donors with coordinates are matched
+ ✔ Only verified available donors are matched
+ ✔ Donors without a shared location are matched after located donors
+ ✔ The match limit is filled with located donors first
  ✔ Donors who gave blood within the interval are not matched
  ✔ The donation interval comes from config
  ✔ A donor is never matched to their own request
@@ -406,6 +417,7 @@ Pwa Manifest (Tests\Feature\PwaManifest)
 
 Registration (Tests\Feature\Auth\Registration)
  ✔ Registration pages render
+ ✔ Online without email the new account is verified at sign up
  ✔ Donor registers in three steps
  ✔ Requester skips the medical step
  ✔ Requester cannot open the medical step
@@ -415,6 +427,7 @@ Registration (Tests\Feature\Auth\Registration)
  ✔ Role sent with the last step is ignored
  ✔ Duplicate email is rejected regardless of case
  ✔ Duplicate mobile number in another format is rejected
+ ✔ Mistyped email provider is caught with a suggestion
  ✔ Invalid mobile number is rejected
  ✔ Mobile number is saved in local format
  ✔ Email taken between steps sends user back to step one
@@ -457,6 +470,7 @@ Request Matches (Tests\Feature\Matching\RequestMatches)
  ✔ Find more donors is refused for closed requests
  ✔ Find more donors hides other peoples requests
  ✔ The request page loads potential donors from the api
+ ✔ A donor without a location is listed last with an unknown distance
 
 Request Override (Tests\Feature\Admin\RequestOverride)
  ✔ An admin can mark a stale request expired with history and a notification
@@ -504,7 +518,7 @@ Sample Data (Tests\Feature\Database\SampleData)
  ✔ Relationships connect the tables
 
 Searchable Donors (Tests\Feature\Donors\SearchableDonors)
- ✔ Only verified available location sharing donors are searchable
+ ✔ Only verified available donors are searchable
 
 Submit Request (Tests\Feature\Requests\SubmitRequest)
  ✔ Sos form lists hospitals blood types urgency and the disclaimer
@@ -532,8 +546,8 @@ System Completion (Tests\Feature\SystemCompletion)
  ✔ Forbidden pages show the lifeline 403 page
  ✔ Server errors show a friendly page without details
  ✔ Api errors stay json
- ✔ Home shows the donors near you preview
- ✔ The preview centres on the donors own approximate location
+ ✔ There is no map page map api or map tab
+ ✔ A donor can set the location from the nearest hospital
  ✔ The unread count endpoint returns only my count
  ✔ Guests get 401 from the unread count
  ✔ The badge knows where to poll
@@ -568,4 +582,4 @@ Users And Hospitals (Tests\Feature\Database\UsersAndHospitals)
  ✔ Duplicate hospital name is rejected
  ✔ Invalid hospital type is rejected
 
-OK (462 tests, 1457 assertions)
+OK (472 tests, 1500 assertions)

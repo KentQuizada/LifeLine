@@ -27,6 +27,9 @@ erDiagram
         varchar email UK
         varchar mobile_number UK
         timestamp email_verified_at
+        varchar email_code
+        timestamp email_code_expires_at
+        tinyint email_code_attempts
         varchar password
         boolean notifications_enabled
         timestamp privacy_consent_at
@@ -149,7 +152,10 @@ The schema is in Third Normal Form (3NF):
 | last_name | VARCHAR(100) | NOT NULL |
 | email | VARCHAR(255) | NOT NULL, UNIQUE |
 | mobile_number | VARCHAR(20) | NOT NULL, UNIQUE |
-| email_verified_at | TIMESTAMP | NULL until the email link is clicked |
+| email_verified_at | TIMESTAMP | NULL until the 6-digit code is entered or the email link is clicked |
+| email_code | VARCHAR(255) | NULL; bcrypt hash of the 6-digit verification code (never the code itself) |
+| email_code_expires_at | TIMESTAMP | NULL; the code stops working after this (15 minutes after sending) |
+| email_code_attempts | TINYINT UNSIGNED | NOT NULL, default 0; wrong tries on the current code (5 allowed) |
 | password | VARCHAR(255) | NOT NULL, bcrypt hash only |
 | notifications_enabled | BOOLEAN | NOT NULL, default 1 |
 | privacy_consent_at | TIMESTAMP | NULL; set when the Data Privacy Act consent box is accepted at registration |

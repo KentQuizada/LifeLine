@@ -55,8 +55,9 @@ ITE-18 Application Development · Final Project · Caraga State University
 | API | REST JSON API under `/api/v1` |
 | Location | Browser Geolocation API (no map) |
 | Charts | Chart.js 4.4.1 |
-| Email | SMTP (Laravel Mail) |
+| Email | Laravel Mail: SMTP or the log file on a laptop, Brevo HTTPS API online |
 | Tests | PHPUnit 11 |
+| Hosting | Docker image on **Vercel**, MySQL on **Railway** (see [Putting it online](#10-putting-it-online)) |
 
 Bootstrap and Chart.js are saved inside the project (`lifeline/public/vendor/`), so they work without a
 CDN. Everything used is free; no paid API keys.
@@ -115,8 +116,9 @@ CDN. Everything used is free; no paid API keys.
 
    Open http://127.0.0.1:8000. For the phone design, press F12 → device toolbar (about 375 px wide).
 
-Emails are written to `lifeline/storage/logs/laravel.log` (`MAIL_MAILER=log`). To send real emails, put SMTP
-details (for example a Gmail App Password) in `.env`.
+Emails are written to `lifeline/storage/logs/laravel.log` (`MAIL_MAILER=log`). To send real emails, follow
+[docs/brevo-setup.md](docs/brevo-setup.md) (Brevo, free), or put SMTP details (for example a Gmail App Password)
+in `.env`.
 
 ## 4. Demo accounts
 
@@ -196,8 +198,12 @@ cd lifeline
 php vendor/bin/phpunit --testdox
 ```
 
-466 automated tests (feature and unit) cover registration and login, validation, requests, duplicate reference
-numbers, matching, notifications, the map, the API, the admin area and the full demo script.
+472 automated tests (feature and unit, 1,500 assertions; all passed on 2026-12-08) cover registration and login,
+validation, requests, duplicate reference numbers, matching, notifications, privacy (contact details only after a
+donor accepts), security (roles, rate limits, malformed input), the API, the admin area and the full demo script.
+They also check that the removed map pages stay removed.
+
+The usability test with real participants (SUS questionnaire, test case USE-01) has not been run yet.
 
 | File | What it holds |
 |---|---|
@@ -210,9 +216,18 @@ numbers, matching, notifications, the map, the API, the admin area and the full 
 
 ## 10. Putting it online
 
-See `docs/deployment.md` (Docker + Railway + MySQL). In short: push this repository to GitHub, create a Railway
-project from it with Root Directory `lifeline`, add a MySQL database, paste the settings from
-`lifeline/.env.production.example`, and generate a domain.
+LifeLine is live at **https://lifeline-seven-tau.vercel.app**.
+
+| Part | Where it runs |
+|---|---|
+| Web app | **Vercel** (Container Runtime), built from `lifeline/Dockerfile` with `lifeline/vercel.json` |
+| Database | **MySQL on Railway** (Vercel connects to it over Railway's public proxy) |
+| Email | **Brevo** HTTPS email API (Railway blocks normal SMTP mail on its free plans) |
+
+The same Docker image also runs directly on Railway. Online, the demo accounts use a private password
+(`SEED_PASSWORD`), not `password`.
+
+Step-by-step instructions for both hosts are in `docs/deployment.md`.
 
 ## 11. Troubleshooting
 
@@ -223,7 +238,6 @@ project from it with Root Directory `lifeline`, add a MySQL database, paste the 
 | `Access denied for user` | Check `DB_USERNAME` / `DB_PASSWORD` in `.env` (XAMPP: `root`, empty password) |
 | "No application encryption key" | Run `php artisan key:generate` |
 | Page shows "Page expired" | The form was open too long; reload the page and try again |
-| Map area is blank | The map pictures need internet; the donor and hospital lists still work |
 | Cannot log in as a demo account | Run `php artisan migrate:fresh --seed` again (this resets all data) |
 | Tests hang or fail to connect | Start MySQL and create the `lifeline_test` database |
 
@@ -271,7 +285,11 @@ The full script with what to say is in `docs/testing/demo-script.md`.
 ## 15. Known limitations
 
 - Sample hospitals are fictional until real Butuan hospitals and blood banks are added (Admin → Hospitals).
-- Map pictures need internet (OpenStreetMap).
+- LifeLine is set up for Butuan City only.
+- No map screens: they were removed on the instructor's request (DEC-023). Distance is still used for matching.
 - No SMS or phone push notifications (paid services); alerts are in-app and email.
 - No government ID upload; an administrator verifies each donor instead.
-- Emails are only sent when SMTP details are set.
+- On a laptop, emails are written to the log file unless SMTP details are set. Online they are sent through
+  Brevo. Demo addresses (`@lifeline.test`, `example.com`) get no alert emails.
+- The online database runs on a free Railway trial, which ends around 2026-12-19.
+- The usability test with real participants (SUS) has not been run yet.

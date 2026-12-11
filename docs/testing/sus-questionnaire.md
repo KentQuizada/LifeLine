@@ -19,7 +19,7 @@ Usability testing for M3.1. The System Usability Scale (SUS) is a 10-item questi
 | No. | Task | Account |
 |---|---|---|
 | T1 | Register as a donor (3 steps). | new |
-| T2 | Find available O- donors near you on the map. | requester@lifeline.test |
+| T2 | Open My requests and check the status of a request you sent earlier. | requester@lifeline.test |
 | T3 | Send an emergency request and write down its reference number. | requester@lifeline.test |
 | T4 | Track that request without logging in. | none |
 | T5 | Answer a request for your blood type. | donor@lifeline.test |
