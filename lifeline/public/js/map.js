@@ -1,7 +1,8 @@
-// Live map (DEC-030, Google Maps). Data from GET /api/v1/map with the login session (DEC-015), asked
-// again every few seconds while the page is visible, so new requests and donors appear by themselves.
-// Text from the API is set with textContent only. The lists work without Google (no key, no internet);
-// the map is drawn when Google's script calls window.llInitMap.
+// Live map (DEC-030). Data from GET /api/v1/map with the login session (DEC-015), asked again every few
+// seconds while the page is visible, so new requests and donors appear by themselves.
+// The map is drawn with Google Maps when the page has a key (data-provider="google"), otherwise with the
+// free OpenStreetMap through Leaflet; if Google refuses the key, the page switches to OpenStreetMap.
+// Text from the API is set with textContent only. The lists work even when no map can load.
 (function () {
     const app = document.getElementById('live-map-app');
     if (!app) return;
@@ -15,15 +16,13 @@
     const liveBadge = document.querySelector('[data-live-badge]');
     let mapNode = app.querySelector('[data-map]');
     const refreshMs = Math.max(10, parseInt(app.dataset.refresh, 10) || 30) * 1000;
+    const startCenter = { lat: parseFloat(app.dataset.centerLat), lng: parseFloat(app.dataset.centerLng) };
 
     let point = null;      // { latitude, longitude } chosen by the user, or null (server picks the centre)
-    let lastData = null;   // last API answer, drawn again once Google is ready
+    let lastData = null;   // last API answer, drawn again when a map becomes ready
     let message = null;    // one-off status text for the next load
     let loading = false;
-    let g = null;          // Google classes once loaded: { Map, InfoWindow, Circle, AdvancedMarkerElement }
-    let map = null;
-    let info = null;
-    let shapes = [];       // markers and circles currently on the map
+    let renderer = null;   // the map in use: { clear, circle, marker, pan } (Google or OpenStreetMap)
     let centred = false;   // the view follows the data only on the first load and after a new search point
 
     const round = (value) => Math.round(value * 100) / 100;
@@ -53,6 +52,10 @@
         return hospital.type === 'blood_bank' ? 'Blood bank' : 'Hospital';
     }
 
+    function unitsText(units) {
+        return units + (units === 1 ? ' unit' : ' units');
+    }
+
     // ---- Lists (always shown) ----
 
     function drawLists(data) {
@@ -75,7 +78,7 @@
             text.append(
                 element('span', 'd-block fw-semibold', hospital.name),
                 element('span', 'd-block small text-secondary',
-                    r.units + (r.units === 1 ? ' unit' : ' units') + ' · ' + r.status + ' · ' + ago(r.minutes_ago) + ' · about ' + hospital.distance_km + ' km')
+                    unitsText(r.units) + ' · ' + r.status + ' · ' + ago(r.minutes_ago) + ' · about ' + hospital.distance_km + ' km')
             );
             const badge = element('span', 'badge ' + (r.urgency === 'critical' ? 'text-bg-danger' : 'text-bg-warning'), URGENCY[r.urgency] || r.urgency);
             item.append(text, badge);
@@ -114,41 +117,116 @@
         });
     }
 
-    // ---- Google map ----
+    // ---- Map renderers: the same four functions for Google Maps and for OpenStreetMap ----
 
-    function openInfo(anchor, nodes) {
+    function infoBox(nodes) {
         const box = element('div', 'll-map-info');
         nodes.forEach((node) => box.append(node));
-        info.setContent(box);
-        info.open({ map, anchor });
+        return box;
+    }
+
+    function choosePoint(lat, lng) {
+        point = { latitude: round(lat), longitude: round(lng) };
+        centred = false;
+        message = 'Showing distances from the point you chose.';
+        load();
+    }
+
+    function googleRenderer(lib) {
+        const map = new lib.Map(mapNode, {
+            center: startCenter,
+            zoom: 13,
+            mapId: app.dataset.mapId || 'DEMO_MAP_ID',
+            streetViewControl: false,
+            mapTypeControl: false,
+            fullscreenControl: true,
+            clickableIcons: false,
+        });
+        const info = new lib.InfoWindow();
+        let shapes = [];
+        map.addListener('click', (event) => choosePoint(event.latLng.lat(), event.latLng.lng()));
+
+        return {
+            clear() {
+                shapes.forEach((shape) => (shape.setMap ? shape.setMap(null) : (shape.map = null)));
+                shapes = [];
+            },
+            circle(position) {
+                shapes.push(new lib.Circle({
+                    map, center: position, radius: 600, clickable: false,
+                    strokeColor: '#d32f2f', strokeOpacity: 0.6, strokeWeight: 1, fillColor: '#d32f2f', fillOpacity: 0.15,
+                }));
+            },
+            marker(position, node, options) {
+                const marker = new lib.AdvancedMarkerElement({
+                    map, position, content: node, title: options.title, zIndex: options.zIndex || 0,
+                    gmpClickable: Boolean(options.info),
+                });
+                if (options.info) {
+                    marker.addListener('click', () => {
+                        info.setContent(infoBox(options.info()));
+                        info.open({ map, anchor: marker });
+                    });
+                }
+                shapes.push(marker);
+            },
+            pan(position) { map.panTo(position); },
+        };
+    }
+
+    function osmRenderer() {
+        const map = L.map(mapNode).setView([startCenter.lat, startCenter.lng], 13);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        }).addTo(map);
+        const layer = L.layerGroup().addTo(map);
+        map.on('click', (event) => choosePoint(event.latlng.lat, event.latlng.lng));
+
+        return {
+            clear() { layer.clearLayers(); },
+            circle(position) {
+                L.circle([position.lat, position.lng], {
+                    radius: 600, interactive: false, color: '#d32f2f', opacity: 0.6, weight: 1, fillColor: '#d32f2f', fillOpacity: 0.15,
+                }).addTo(layer);
+            },
+            marker(position, node, options) {
+                // The pin's tip sits on the point, like Google's markers (see .ll-divicon in lifeline.css).
+                const icon = L.divIcon({
+                    html: node, className: 'll-divicon' + (options.dot ? ' ll-divicon-dot' : ''),
+                    iconSize: null, iconAnchor: [0, 0], popupAnchor: [0, -30],
+                });
+                const marker = L.marker([position.lat, position.lng], {
+                    icon, title: options.title, zIndexOffset: options.zIndex || 0, keyboard: Boolean(options.info),
+                    interactive: Boolean(options.info),
+                });
+                if (options.info) marker.bindPopup(() => infoBox(options.info()));
+                marker.addTo(layer);
+            },
+            pan(position) { map.panTo([position.lat, position.lng]); },
+        };
     }
 
     function drawMap(data) {
-        if (!map) return;
-        shapes.forEach((shape) => { shape.map = null; if (shape.setMap) shape.setMap(null); });
-        shapes = [];
+        if (!renderer) return;
+        renderer.clear();
 
         data.donor_areas.forEach((area) => {
             const position = { lat: area.latitude, lng: area.longitude };
-            shapes.push(new g.Circle({
-                map, center: position, radius: 600, clickable: false,
-                strokeColor: '#d32f2f', strokeOpacity: 0.6, strokeWeight: 1, fillColor: '#d32f2f', fillOpacity: 0.15,
-            }));
+            renderer.circle(position);
 
             const pin = element('div', 'll-pin ll-pin-donor');
             Object.entries(area.blood_types).forEach(([type, count]) => {
                 pin.append(element('span', 'll-pin-type', type + (count > 1 ? ' ×' + count : '')));
             });
-            const marker = new g.AdvancedMarkerElement({
-                map, position, content: pin, gmpClickable: true,
+            renderer.marker(position, pin, {
                 title: area.count + ' potential donor(s): ' + typesText(area.blood_types),
+                info: () => [
+                    element('div', 'fw-semibold', area.count + (area.count === 1 ? ' potential donor' : ' potential donors')),
+                    element('div', '', typesText(area.blood_types)),
+                    element('div', 'small text-secondary', 'Approximate area, about ' + area.distance_km + ' km away'),
+                ],
             });
-            marker.addListener('click', () => openInfo(marker, [
-                element('div', 'fw-semibold', area.count + (area.count === 1 ? ' potential donor' : ' potential donors')),
-                element('div', '', typesText(area.blood_types)),
-                element('div', 'small text-secondary', 'Approximate area, about ' + area.distance_km + ' km away'),
-            ]));
-            shapes.push(marker);
         });
 
         data.hospitals.forEach((hospital) => {
@@ -162,78 +240,78 @@
                 pin.append(element('span', 'll-pin-type', 'Needs ' + types.join(', ')));
             }
 
-            const marker = new g.AdvancedMarkerElement({
-                map, position: { lat: hospital.latitude, lng: hospital.longitude }, content: pin, gmpClickable: true,
-                title: hospital.name, zIndex: hasRequests ? 1000 : 10,
+            renderer.marker({ lat: hospital.latitude, lng: hospital.longitude }, pin, {
+                title: hospital.name,
+                zIndex: hasRequests ? 1000 : 10,
+                info: () => {
+                    const nodes = [
+                        element('div', 'fw-semibold', hospital.name),
+                        element('div', 'small text-secondary', hospitalLabel(hospital) + ' · about ' + hospital.distance_km + ' km'),
+                    ];
+                    if (!hasRequests) nodes.push(element('div', 'small mt-1', 'No open blood requests.'));
+                    hospital.requests.forEach((r) => nodes.push(element('div', 'small mt-1',
+                        r.blood_type + ' · ' + unitsText(r.units) + ' · ' + (URGENCY[r.urgency] || r.urgency) + ' · ' + ago(r.minutes_ago))));
+                    return nodes;
+                },
             });
-            marker.addListener('click', () => {
-                const nodes = [
-                    element('div', 'fw-semibold', hospital.name),
-                    element('div', 'small text-secondary', hospitalLabel(hospital) + ' · about ' + hospital.distance_km + ' km'),
-                ];
-                if (!hasRequests) nodes.push(element('div', 'small mt-1', 'No open blood requests.'));
-                hospital.requests.forEach((r) => nodes.push(element('div', 'small mt-1',
-                    r.blood_type + ' · ' + r.units + (r.units === 1 ? ' unit' : ' units') + ' · ' + (URGENCY[r.urgency] || r.urgency) + ' · ' + ago(r.minutes_ago))));
-                openInfo(marker, nodes);
-            });
-            shapes.push(marker);
         });
 
         const center = { lat: data.center.latitude, lng: data.center.longitude };
         if (data.center.source === 'user') {
             const dot = element('div', 'll-pin-me');
             dot.setAttribute('aria-hidden', 'true');
-            shapes.push(new g.AdvancedMarkerElement({ map, position: center, content: dot, title: 'Search point', zIndex: 2000 }));
+            renderer.marker(center, dot, { title: 'Search point', zIndex: 2000, dot: true });
         }
         if (!centred) {
-            map.panTo(center);
+            renderer.pan(center);
             centred = true;
         }
     }
 
-    // Called by Google's script (callback=llInitMap).
+    // ---- Choosing the map ----
+
+    function useOpenStreetMap(reason) {
+        if (!mapNode) return;
+        if (!window.L) {
+            mapNode.remove();
+            mapNode = null;
+            const legend = app.querySelector('.ll-map-legend');
+            if (legend) legend.remove();
+            status.textContent = 'The map could not load. The lists below still update live.';
+            return;
+        }
+        // Google may have filled the box already: start again with an empty one.
+        const fresh = mapNode.cloneNode(false);
+        mapNode.replaceWith(fresh);
+        mapNode = fresh;
+        renderer = osmRenderer();
+        centred = false;
+        if (reason) {
+            message = reason;
+            status.textContent = reason;
+        }
+        if (lastData) drawMap(lastData);
+    }
+
+    // Called by Google's script (callback=llInitMap) when the page has a Google key.
     window.llInitMap = async function () {
         if (!mapNode) return;
         try {
             const { Map, InfoWindow, Circle } = await google.maps.importLibrary('maps');
             const { AdvancedMarkerElement } = await google.maps.importLibrary('marker');
-            g = { Map, InfoWindow, Circle, AdvancedMarkerElement };
-            map = new Map(mapNode, {
-                center: { lat: parseFloat(app.dataset.centerLat), lng: parseFloat(app.dataset.centerLng) },
-                zoom: 13,
-                mapId: app.dataset.mapId || 'DEMO_MAP_ID',
-                streetViewControl: false,
-                mapTypeControl: false,
-                fullscreenControl: true,
-                clickableIcons: false,
-            });
-            info = new InfoWindow();
-            map.addListener('click', (event) => {
-                point = { latitude: round(event.latLng.lat()), longitude: round(event.latLng.lng()) };
-                centred = false;
-                message = 'Showing distances from the point you chose.';
-                load();
-            });
+            renderer = googleRenderer({ Map, InfoWindow, Circle, AdvancedMarkerElement });
             if (lastData) drawMap(lastData);
         } catch (error) {
-            mapOff('The map could not load. The lists below still update live.');
+            useOpenStreetMap('Google Maps could not load, so the free OpenStreetMap is shown.');
         }
     };
 
-    // Google calls this when the key is wrong or not allowed for this address.
+    // Google calls this when the key is wrong, has no billing, or is not allowed for this address.
     window.gm_authFailure = function () {
-        mapOff('Google Maps refused the key for this address. The lists below still update live.');
+        useOpenStreetMap('Google Maps refused the key, so the free OpenStreetMap is shown.');
     };
 
-    function mapOff(text) {
-        if (mapNode) mapNode.remove();
-        mapNode = null;
-        map = null;
-        const legend = app.querySelector('.ll-map-legend');
-        if (legend) legend.remove();
-        message = text;
-        status.textContent = text;
-    }
+    if (app.dataset.provider !== 'google') useOpenStreetMap();
 
     // ---- Data ----
 

@@ -171,7 +171,13 @@ Changing the keys later turns push off on every device until each user turns it 
 ## Live map with Google Maps (DEC-030)
 
 The Map tab draws hospitals, open blood requests and approximate donor areas (by blood type) on a
-Google map, and asks the server for new data every 30 seconds while the page is open.
+map, and asks the server for new data every 30 seconds while the page is open.
+
+**No card? No key needed.** Without `GOOGLE_MAPS_API_KEY` the Map tab uses the free OpenStreetMap
+(Leaflet, served from `public/vendor/leaflet`) with the same live pins. If Google refuses a key (no
+billing, wrong address), the page switches to OpenStreetMap by itself. OpenStreetMap tiles are fine for a
+class demo; heavy public use needs its own tile provider (OSM tile usage policy). The steps below are only
+for switching to Google Maps:
 
 1. In [Google Cloud Console](https://console.cloud.google.com/) create a project, turn on billing
    (Google gives a monthly free allowance for Maps; a class demo stays far below it), and enable the
@@ -192,8 +198,7 @@ Google map, and asks the server for new data every 30 seconds while the page is 
    Locally run `php artisan config:clear` after changing `.env`.
 
 The browser key is visible in the page source; that is normal for Google Maps, which is why step 2
-limits it to LifeLine's addresses. Without a key, localhost shows Google's grey "For development
-purposes only" map and the live site shows the lists only.
+limits it to LifeLine's addresses.
 
 ## Vercel (a vercel.app link)
 

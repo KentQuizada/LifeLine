@@ -54,15 +54,26 @@ class LiveMapTest extends TestCase
         $this->actingAs($this->donor()->user)->get(route('map'))->assertOk();
     }
 
-    public function test_without_a_key_online_the_page_shows_the_live_lists_only(): void
+    public function test_with_a_key_the_page_uses_google_and_keeps_openstreetmap_as_fallback(): void
+    {
+        config(['services.google_maps.key' => 'test-browser-key']);
+
+        $this->actingAs($this->requester)->get(route('map'))
+            ->assertSee('data-provider="google"', false)
+            ->assertSee('vendor/leaflet/leaflet.js', false);
+    }
+
+    public function test_without_a_key_the_page_uses_the_free_openstreetmap(): void
     {
         config(['services.google_maps.key' => null]);
-        $this->app['env'] = 'production';
 
         $this->actingAs($this->requester)->get(route('map'))
             ->assertOk()
+            ->assertSee('data-provider="osm"', false)
+            ->assertSee('vendor/leaflet/leaflet.js', false)
+            ->assertSee('vendor/leaflet/leaflet.css', false)
             ->assertDontSee('maps.googleapis.com', false)
-            ->assertSee('The map picture is off until a Google Maps key is set')
+            ->assertSee('data-map', false)
             ->assertSee('data-request-list', false);
     }
 

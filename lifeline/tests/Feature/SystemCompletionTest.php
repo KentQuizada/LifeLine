@@ -50,9 +50,9 @@ class SystemCompletionTest extends TestCase
         $this->getJson('/api/v1/does-not-exist')->assertNotFound()->assertJsonStructure(['message']);
     }
 
-    // --- Map: removed by DEC-023, back as the Google live map (DEC-030); no Leaflet ---
+    // --- Map: removed by DEC-023, back as the live map (DEC-030); Leaflet only on the map page ---
 
-    public function test_the_map_tab_is_back_without_leaflet(): void
+    public function test_the_map_tab_is_back_and_home_loads_no_map_library(): void
     {
         $this->actingAs(User::factory()->create(['role' => 'requester']));
 
