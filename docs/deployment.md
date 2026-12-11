@@ -141,7 +141,16 @@ Push works only over HTTPS (the Railway and Vercel links are HTTPS) and needs th
    [Environment]::SetEnvironmentVariable('OPENSSL_CONF', 'C:\xampp\php\extras\ssl\openssl.cnf', 'User')
    ```
 
-   The same setting lets your local copy send pushes. The online servers run Linux and do not need it.
+   The same setting lets your local copy send pushes. XAMPP's PHP also has no list of trusted
+   certificates, so sending fails with "SSL certificate problem" until you add these two lines at the end
+   of `C:\xampp\php\php.ini` and restart `php artisan serve`:
+
+   ```
+   curl.cainfo="C:\xampp\apache\bin\curl-ca-bundle.crt"
+   openssl.cafile="C:\xampp\apache\bin\curl-ca-bundle.crt"
+   ```
+
+   The online servers run Linux and need neither setting.
 2. Add the three lines to the Variables of Railway **and** Vercel (the same pair on both, so a phone
    that turned push on keeps working on either link), then redeploy:
 

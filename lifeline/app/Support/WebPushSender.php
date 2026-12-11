@@ -63,8 +63,12 @@ class WebPushSender
             if ($report->isSubscriptionExpired()) {
                 $gone[] = $byEndpoint[$report->getEndpoint()] ?? null;
             } elseif (! $report->isSuccess()) {
-                // The endpoint itself is left out of the log: it works like a password for that device.
-                Log::warning('Push notification not delivered.', ['reason' => $report->getReason()]);
+                // The endpoint is left out of the log (the reason text quotes it): it works like a password
+                // for that device.
+                Log::warning('Push notification not delivered.', [
+                    'status' => $report->getResponse()?->getStatusCode(),
+                    'reason' => preg_replace('~https?://\S+~', '[push endpoint]', $report->getReason()),
+                ]);
             }
         }
 
