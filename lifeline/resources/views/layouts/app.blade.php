@@ -31,6 +31,14 @@
 
     <script src="{{ asset('vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
     <script src="{{ asset('js/lifeline.js') }}"></script>
+    @if (\App\Support\WebPushSender::configured() && auth()->user()->role !== 'admin')
+        {{-- DEC-029: phone push notifications (turn on/off cards, and linking this browser to the login). --}}
+        <script src="{{ asset('js/push.js') }}"
+                data-key="{{ config('services.webpush.public_key') }}"
+                data-store="{{ route('api.push.store') }}"
+                data-destroy="{{ route('api.push.destroy') }}"
+                data-synced="{{ session()->has(\App\Http\Controllers\Api\PushSubscriptionController::SESSION_KEY) ? '1' : '0' }}"></script>
+    @endif
     @stack('scripts')
 </body>
 </html>

@@ -124,6 +124,41 @@ MAIL_FROM_ADDRESS=your.gmail@gmail.com
 MAIL_FROM_NAME=LifeLine
 ```
 
+## Phone push notifications online (DEC-029)
+
+Push works only over HTTPS (the Railway and Vercel links are HTTPS) and needs the app's own key pair.
+
+1. On your computer, in the `lifeline` folder, make the pair once:
+
+   ```
+   php artisan lifeline:vapid-keys
+   ```
+
+   On Windows with XAMPP, PHP first needs to know where OpenSSL's settings are, or the command says
+   "Could not create the keys". Run this once in PowerShell, then open a new terminal:
+
+   ```
+   [Environment]::SetEnvironmentVariable('OPENSSL_CONF', 'C:\xampp\php\extras\ssl\openssl.cnf', 'User')
+   ```
+
+   The same setting lets your local copy send pushes. The online servers run Linux and do not need it.
+2. Add the three lines to the Variables of Railway **and** Vercel (the same pair on both, so a phone
+   that turned push on keeps working on either link), then redeploy:
+
+   ```
+   VAPID_PUBLIC_KEY=the long public key
+   VAPID_PRIVATE_KEY=the private key (keep it secret, never in git)
+   VAPID_SUBJECT=mailto:the team email
+   ```
+
+3. Check: log in on a phone, open **Alerts → Phone notifications → Turn on**, allow notifications,
+   then have another account trigger an alert (for example accept a request). The phone shows it even
+   with LifeLine closed. On iPhone (iOS 16.4 or later) push works only after **Share → Add to Home
+   Screen**, opening LifeLine from that icon.
+
+Without the keys the Phone notifications card is hidden and everything else works as before.
+Changing the keys later turns push off on every device until each user turns it on again.
+
 ## Vercel (a vercel.app link)
 
 Vercel runs the same Docker image (`lifeline/Dockerfile`) through its Container Runtime (beta, free Hobby

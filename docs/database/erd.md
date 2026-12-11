@@ -8,6 +8,7 @@ erDiagram
     users ||--o| administrators : "has admin profile"
     users ||--o{ blood_requests : "submits"
     users ||--o{ notifications : "receives"
+    users ||--o{ push_subscriptions : "gets push on"
     users |o--o{ request_history : "changes status"
     users |o--o{ donors : "verifies"
     hospitals ||--o{ blood_requests : "receives"
@@ -131,6 +132,17 @@ erDiagram
         varchar message
         timestamp read_at
         timestamp created_at
+    }
+    push_subscriptions {
+        bigint id PK
+        bigint user_id FK
+        text endpoint
+        char endpoint_hash UK
+        varchar public_key
+        varchar auth_token
+        varchar content_encoding
+        timestamp created_at
+        timestamp updated_at
     }
 ```
 
@@ -279,3 +291,15 @@ Unique: (blood_request_id, donor_id) — a donor is matched once per request.
 | created_at | TIMESTAMP | NOT NULL, default CURRENT_TIMESTAMP |
 
 Index: (user_id, read_at) for the unread count.
+
+### push_subscriptions — browsers and phones that turned on push notifications (DEC-029)
+| Column | Type | Rules |
+|---|---|---|
+| id | BIGINT UNSIGNED | PK |
+| user_id | BIGINT UNSIGNED | NOT NULL, FK → users.id ON DELETE CASCADE |
+| endpoint | TEXT | NOT NULL; the push service URL the browser gave (only known push services are accepted) |
+| endpoint_hash | CHAR(64) | NOT NULL, UNIQUE; SHA-256 of endpoint, so one device belongs to one user |
+| public_key | VARCHAR(255) | NOT NULL; the browser's p256dh key, used to encrypt each message |
+| auth_token | VARCHAR(255) | NOT NULL; the browser's auth secret |
+| content_encoding | VARCHAR(20) | NOT NULL, default 'aes128gcm' |
+| created_at / updated_at | TIMESTAMP | NULL; at most the 10 newest devices per user are kept |

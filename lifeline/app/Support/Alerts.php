@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\BloodRequest;
 use App\Models\DonorMatch;
 use App\Models\Notification;
+use App\Models\PushSubscription;
 use App\Models\User;
 use App\Notifications\LifeLineAlert;
 use Throwable;
@@ -137,6 +138,36 @@ final class Alerts
         );
     }
 
+    /** A push to each browser or phone where the user turned push on (DEC-029). Never throws. */
+    private static function push(User $user, string $title, string $message, ?Notification $alert): void
+    {
+        if (! WebPushSender::configured()) {
+            return;
+        }
+
+        try {
+            $subscriptions = $user->pushSubscriptions()->get();
+
+            if ($subscriptions->isEmpty()) {
+                return;
+            }
+
+            $gone = app(WebPushSender::class)->send($subscriptions, [
+                'title' => mb_substr($title, 0, 150),
+                'body' => mb_substr($message, 0, 300),
+                // Opening the alert marks it read, like a tap in the Alerts tab.
+                'url' => $alert ? route('alerts.open', $alert->id) : route('alerts.index'),
+                'tag' => $alert ? 'alert-'.$alert->id : 'lifeline',
+            ]);
+
+            if ($gone !== []) {
+                PushSubscription::whereKey($gone)->delete();
+            }
+        } catch (Throwable $exception) {
+            report($exception);
+        }
+    }
+
     /** Reserved test domains (RFC 2606/6761) that never receive mail: *.test, example.com, *.invalid... */
     public static function isTestAddress(string $email): bool
     {
@@ -147,8 +178,10 @@ final class Alerts
 
     public static function send(User $user, string $title, string $message, ?BloodRequest $request = null): void
     {
+        $alert = null;
+
         try {
-            Notification::create([
+            $alert = Notification::create([
                 'user_id' => $user->id,
                 'blood_request_id' => $request?->id,
                 'title' => mb_substr($title, 0, 150),
@@ -162,6 +195,9 @@ final class Alerts
         if (! $user->notifications_enabled || ! $user->hasVerifiedEmail()) {
             return;
         }
+
+        // Phone push first: it reaches the user fastest (DEC-029).
+        self::push($user, $title, $message, $alert);
 
         // Made-up demo addresses only bounce (see config/lifeline.php).
         if (config('lifeline.skip_email_to_test_domains') && self::isTestAddress($user->email)) {

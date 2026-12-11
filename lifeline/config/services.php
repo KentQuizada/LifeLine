@@ -27,6 +27,13 @@ return [
         'key' => env('BREVO_API_KEY'),
     ],
 
+    // Phone push notifications (DEC-029). The key pair is this app's own (VAPID); push is off without it.
+    'webpush' => [
+        'public_key' => env('VAPID_PUBLIC_KEY'),
+        'private_key' => env('VAPID_PRIVATE_KEY'),
+        'subject' => env('VAPID_SUBJECT', 'mailto:no-reply@lifeline.test'),
+    ],
+
     'ses' => [
         'key' => env('AWS_ACCESS_KEY_ID'),
         'secret' => env('AWS_SECRET_ACCESS_KEY'),

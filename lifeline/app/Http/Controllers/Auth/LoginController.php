@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Http\Controllers\Api\PushSubscriptionController;
 use App\Http\Controllers\Controller;
 use App\Support\MobileNumber;
 use Illuminate\Http\RedirectResponse;
@@ -62,6 +63,12 @@ class LoginController extends Controller
 
     public function destroy(Request $request): RedirectResponse
     {
+        // DEC-029: this browser stops getting the account's push alerts (push.js turns them on again at
+        // the next login on this device, if the user had them on).
+        if ($hash = $request->session()->get(PushSubscriptionController::SESSION_KEY)) {
+            $request->user()?->pushSubscriptions()->where('endpoint_hash', $hash)->delete();
+        }
+
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

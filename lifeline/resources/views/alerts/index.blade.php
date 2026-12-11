@@ -8,6 +8,7 @@
             <h1 class="h4 fw-bold mb-0">Alerts</h1>
             <button type="button" class="btn btn-sm btn-outline-primary" data-mark-read disabled>Mark all as read</button>
         </div>
+        @include('partials.push-settings')
         <p class="small text-secondary mb-3" data-alerts-status role="status" aria-live="polite">Loading alerts…</p>
         <div data-alerts-list></div>
     </div>

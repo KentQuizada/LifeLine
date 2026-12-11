@@ -26,6 +26,48 @@ self.addEventListener('activate', (event) => {
     );
 });
 
+// Phone push notifications (DEC-029): the server sends {title, body, url, tag}, encrypted for this device.
+self.addEventListener('push', (event) => {
+    let data = {};
+    try {
+        data = event.data ? event.data.json() : {};
+    } catch (error) {
+        data = { body: event.data ? event.data.text() : '' };
+    }
+
+    event.waitUntil(self.registration.showNotification(data.title || 'LifeLine', {
+        body: data.body || 'You have a new alert.',
+        icon: new URL('icons/icon-192.png', self.location).href,
+        badge: new URL('icons/icon-192.png', self.location).href,
+        tag: data.tag || 'lifeline',
+        renotify: true,
+        data: { url: data.url || '' },
+    }));
+});
+
+// A tap opens the alert in LifeLine: an open LifeLine tab is reused, otherwise a new one is opened.
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+
+    let target = new URL('alerts', self.registration.scope).href;
+    try {
+        const url = new URL(event.notification.data.url, self.location);
+        if (url.origin === self.location.origin) target = url.href; // never leave LifeLine
+    } catch (error) {
+        // keep the Alerts page
+    }
+
+    event.waitUntil(
+        self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
+            const open = windows.find((client) => client.url.startsWith(self.location.origin) && 'focus' in client);
+            if (open) {
+                return open.focus().then((client) => (client && 'navigate' in client ? client.navigate(target) : null));
+            }
+            return self.clients.openWindow(target);
+        })
+    );
+});
+
 self.addEventListener('fetch', (event) => {
     const request = event.request;
     const url = new URL(request.url);

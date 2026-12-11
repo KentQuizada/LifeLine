@@ -5,6 +5,7 @@
 
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Api\NotificationController;
+use App\Http\Controllers\Api\PushSubscriptionController;
 use App\Http\Controllers\Api\RequestMatchesController;
 use App\Http\Controllers\Api\TrackRequestController;
 use Illuminate\Support\Facades\Route;
@@ -30,6 +31,14 @@ Route::middleware(['web', 'auth', 'verified', 'role:donor,requester'])->group(fu
     Route::post('/notifications/read', [NotificationController::class, 'markAllRead'])
         ->middleware('throttle:30,1,alerts-read')
         ->name('api.notifications.read');
+
+    // Phone push notifications for this browser (DEC-029, public/js/push.js).
+    Route::post('/push-subscriptions', [PushSubscriptionController::class, 'store'])
+        ->middleware('throttle:10,1,push')
+        ->name('api.push.store');
+    Route::delete('/push-subscriptions', [PushSubscriptionController::class, 'destroy'])
+        ->middleware('throttle:10,1,push')
+        ->name('api.push.destroy');
 });
 
 // M2.6: statistics for the admin dashboard charts (public/js/admin-dashboard.js).
