@@ -25,7 +25,7 @@ recorded from a request cannot be deleted. Keep the laptop ready as a backup.
 | Account | Email | Role |
 |---|---|---|
 | Demo Requester | requester@lifeline.test | requester |
-| Demo Donor | donor@lifeline.test | verified O- donor near Manuel J. Santos Hospital |
+| Demo Donor | donor@lifeline.test | verified O- donor near Sample General Hospital |
 | Pending Donor | pending@lifeline.test | donor waiting for verification |
 | LifeLine Admin | admin@lifeline.test | administrator |
 
@@ -39,7 +39,7 @@ Use the browser's phone view (F12 → device toolbar, 375 px) to show the mobile
 2. **Map** tab (live Google map, DEC-030): red pins are hospitals with blood requests ("Needs O+, A-"), white pins
    are donor areas labelled by blood type ("O+ ×2"). Tap a pin for details. Tip: when the Map is open in a second
    window (for example window B after the donor logs in), a new request appears on it by itself within 30 seconds.
-3. **SOS** tab: blood type **AB+**, 2 units, **Critical**, hospital **Manuel J. Santos Hospital**, patient name. Submit.
+3. **SOS** tab: blood type **AB+**, 2 units, **Critical**, hospital **Sample General Hospital**, patient name. Submit.
 4. The Request sent screen shows the **reference number** (format `LL-YYMMDD-XXXXXX`). Copy it.
    The page lists the potential donors (waiting for reply). Each one shows only "Potential donor", a blood type and a
    rounded distance: no name or number until the donor accepts. Read the medical disclaimer.

@@ -37,8 +37,7 @@ ITE-18 Application Development · Final Project · Caraga State University
 | Donor matching | Rule-based: compatible blood type, available, verified, no donation in the last 3 months, nearest first (donors who share no location are still matched, after the nearby ones) |
 | Donor answers | Donors accept or decline; contact details are shared only after a donor accepts; a donor can withdraw before donating |
 | Donor profile | The requester sees an accepted donor's profile and records the donation |
-| Donor location | Optional: donors share an approximate location (about 1 km) from their device or the nearest hospital; it only puts them ahead of donors farther away or without a location |
-| Live map | Map tab: blood requests at hospitals and donor areas by blood type, updated by itself (Google Maps with a key, otherwise free OpenStreetMap, DEC-030). "Near me" follows the phone and lists the nearest hospitals with directions; the SOS form can pick the nearest hospital (DEC-031) |
+| Donor location | Optional: donors share an approximate location (about 1 km) from their device or the nearest hospital; it only puts them ahead of donors farther away or without a location. The map screens were removed on the instructor's request (DEC-023) |
 | Notifications | In-app alerts with an unread badge that updates by itself, plus email (can be turned off) |
 | Request tracking | Anyone can track a request by reference number without logging in (no patient details shown) |
 | Admin | Dashboard with charts, donor verification and suspension, users, requests (status override with reason), hospitals, reports with CSV export |
@@ -129,12 +128,11 @@ Created by `php artisan migrate:fresh --seed`. Every account uses the password `
 | Account | Email | Role |
 |---|---|---|
 | Demo Requester | requester@lifeline.test | requester |
-| Demo Donor | donor@lifeline.test | verified O- donor near Manuel J. Santos Hospital |
+| Demo Donor | donor@lifeline.test | verified O- donor near Sample General Hospital |
 | Pending Donor | pending@lifeline.test | donor waiting for verification |
 | LifeLine Admin | admin@lifeline.test | administrator |
 
-The seeder also adds 30 sample donors and 5 sample requests, and the real Butuan City hospitals and the
-Philippine Red Cross blood center (`lifeline/database/seeders/ButuanHospitals.php`, DEC-031).
+The seeder also adds 30 sample donors, 5 sample requests and 3 sample hospitals (clearly marked "Sample").
 
 ## 5. Application pages
 
@@ -286,8 +284,7 @@ The full script with what to say is in `docs/testing/demo-script.md`.
 
 ## 15. Known limitations
 
-- Hospital names and map positions come from public sources (OpenStreetMap); phone numbers are still empty
-  and can be added in Admin → Hospitals.
+- Sample hospitals are fictional until real Butuan hospitals and blood banks are added (Admin → Hospitals).
 - LifeLine is set up for Butuan City only.
 - No map screens: they were removed on the instructor's request (DEC-023). Distance is still used for matching.
 - No SMS or phone push notifications (paid services); alerts are in-app and email.
