@@ -11,6 +11,14 @@ return [
     // How many of the nearest eligible donors one matching run adds (DEC-016).
     'match_limit' => 10,
 
+    // Live map (DEC-030, Google Maps). Default centre when the browser location is unknown: Butuan City.
+    // The page asks for fresh data every refresh_seconds while it is open and visible.
+    'map' => [
+        'center' => ['latitude' => 8.95, 'longitude' => 125.54],
+        'donor_limit' => 50,
+        'refresh_seconds' => 30,
+    ],
+
     // Donor locations must fall inside this box (the Philippines), rounded to 2 decimals (~1 km, DEC-004).
     'location_bounds' => [
         'latitude' => [4.5, 21.5],

@@ -168,6 +168,33 @@ Push works only over HTTPS (the Railway and Vercel links are HTTPS) and needs th
 Without the keys the Phone notifications card is hidden and everything else works as before.
 Changing the keys later turns push off on every device until each user turns it on again.
 
+## Live map with Google Maps (DEC-030)
+
+The Map tab draws hospitals, open blood requests and approximate donor areas (by blood type) on a
+Google map, and asks the server for new data every 30 seconds while the page is open.
+
+1. In [Google Cloud Console](https://console.cloud.google.com/) create a project, turn on billing
+   (Google gives a monthly free allowance for Maps; a class demo stays far below it), and enable the
+   **Maps JavaScript API**.
+2. **APIs & Services → Credentials → Create credentials → API key.** Restrict it:
+   - Application restrictions: **Websites**, add `http://127.0.0.1:8000/*`, `http://localhost:8000/*`
+     and the live addresses (for example `https://lifeline-seven-tau.vercel.app/*`).
+   - API restrictions: **Maps JavaScript API** only.
+3. Optional, for production: **Google Maps Platform → Map management → Create Map ID** (JavaScript,
+   Vector). Without one LifeLine uses Google's `DEMO_MAP_ID`, which is meant for testing.
+4. Put the values in `lifeline/.env` locally, and in Railway/Vercel Variables online:
+
+   ```
+   GOOGLE_MAPS_API_KEY=the browser key
+   GOOGLE_MAPS_MAP_ID=the Map ID (optional)
+   ```
+
+   Locally run `php artisan config:clear` after changing `.env`.
+
+The browser key is visible in the page source; that is normal for Google Maps, which is why step 2
+limits it to LifeLine's addresses. Without a key, localhost shows Google's grey "For development
+purposes only" map and the live site shows the lists only.
+
 ## Vercel (a vercel.app link)
 
 Vercel runs the same Docker image (`lifeline/Dockerfile`) through its Container Runtime (beta, free Hobby

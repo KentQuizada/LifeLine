@@ -28,6 +28,14 @@ return [
     ],
 
     // Phone push notifications (DEC-029). The key pair is this app's own (VAPID); push is off without it.
+    // Live map (DEC-030). The browser key is public by design: restrict it to the LifeLine web
+    // addresses (HTTP referrers) and to the Maps JavaScript API in Google Cloud Console.
+    // The Map ID is needed for the blood type labels (advanced markers); DEMO_MAP_ID is Google's test ID.
+    'google_maps' => [
+        'key' => env('GOOGLE_MAPS_API_KEY'),
+        'map_id' => env('GOOGLE_MAPS_MAP_ID', 'DEMO_MAP_ID'),
+    ],
+
     'webpush' => [
         'public_key' => env('VAPID_PUBLIC_KEY'),
         'private_key' => env('VAPID_PRIVATE_KEY'),

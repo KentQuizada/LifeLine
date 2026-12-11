@@ -568,3 +568,56 @@ legend.form-label.fs-6 { font-size: 0.75rem !important; } /* beats Bootstrap's f
 
 /* Flash messages and alerts: rounder, no hard border. */
 .alert { border: 0; border-radius: 14px; }
+
+/* Live map (DEC-030, Google Maps). */
+.ll-map { height: 360px; width: 100%; overflow: hidden; }
+@media (min-width: 768px) { .ll-map { height: 440px; } }
+
+.ll-live-dot { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--ll-red, #d32f2f); }
+.ll-live-dot > span {
+    width: 0.6rem; height: 0.6rem; border-radius: 50%;
+    background: var(--ll-red, #d32f2f);
+    animation: ll-live-pulse 1.6s ease-in-out infinite;
+}
+.ll-live-dot.ll-live-off { color: #6c757d; }
+.ll-live-dot.ll-live-off > span { background: #6c757d; animation: none; }
+@keyframes ll-live-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(211, 47, 47, 0.5); }
+    50% { box-shadow: 0 0 0 0.35rem rgba(211, 47, 47, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .ll-live-dot > span { animation: none; } }
+
+/* Map pins: white text on red or dark backgrounds (WCAG AA contrast). */
+.ll-pin {
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    padding: 0.2rem 0.45rem; border-radius: 999px;
+    font: 600 0.75rem/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: #fff; white-space: nowrap; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    position: relative;
+}
+.ll-pin::after {
+    content: ""; position: absolute; left: 50%; bottom: -5px; transform: translateX(-50%);
+    border: 5px solid transparent; border-bottom: 0; border-top-color: inherit;
+}
+.ll-pin-donor { background: #fff; color: #b71c1c; border: 2px solid #b71c1c; border-top-color: #b71c1c; }
+.ll-pin-donor .ll-pin-type + .ll-pin-type { border-left: 1px solid rgba(183, 28, 28, 0.35); padding-left: 0.3rem; }
+.ll-pin-request { background: #b71c1c; border-top-color: #b71c1c; }
+.ll-pin-hospital { background: #37474f; border-top-color: #37474f; }
+.ll-pin-me {
+    width: 16px; height: 16px; border-radius: 50%;
+    background: #1565c0; border: 3px solid #fff; box-shadow: 0 0 0 2px #1565c0;
+}
+.ll-map-info { max-width: 240px; font-size: 0.875rem; }
+
+.ll-map-legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
+.ll-legend-swatch { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 50%; margin-right: 0.3rem; vertical-align: -0.1rem; }
+.ll-legend-request { background: #b71c1c; }
+.ll-legend-hospital { background: #37474f; }
+.ll-legend-donor { background: #fff; border: 2px solid #b71c1c; }
+
+.ll-type-chip {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 2.75rem; height: 2.75rem; border-radius: 12px;
+    background: rgba(211, 47, 47, 0.1); color: #b71c1c; font-weight: 700;
+}
+.ll-type-pill { background: #fff; color: #b71c1c; border: 1px solid #b71c1c; font-weight: 600; }

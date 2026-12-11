@@ -4,6 +4,7 @@
 // `web` middleware group: the normal login session cookie, plus the CSRF token on POST/PATCH/DELETE (DEC-015).
 
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Api\LiveMapController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\PushSubscriptionController;
 use App\Http\Controllers\Api\RequestMatchesController;
@@ -19,6 +20,11 @@ Route::middleware(['web', 'auth', 'verified', 'role:donor,requester'])->group(fu
         ->where('bloodRequest', '[0-9]{1,18}')
         ->middleware('throttle:60,1,matches')
         ->name('api.requests.matches');
+
+    // Live map data (DEC-030); public/js/map.js asks again every 30 s while the page is visible.
+    Route::get('/map', LiveMapController::class)
+        ->middleware('throttle:60,1,map')
+        ->name('api.map');
 
     Route::get('/notifications', [NotificationController::class, 'index'])
         ->middleware('throttle:60,1,alerts')

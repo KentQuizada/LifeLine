@@ -66,6 +66,7 @@
     @php
         $links = array_filter([
             $donor ? ['matches.index', 'bi-heart-pulse', 'Requests for you', 'Emergencies that match your blood type'] : null,
+            ['map', 'bi-geo-alt', 'Live map', 'Blood requests and donors near you, by blood type'],
             ['requests.index', 'bi-list-check', 'My requests', 'Track the requests you sent'],
             $donor ? ['donations.index', 'bi-clock-history', 'Donation history', 'Your recorded donations'] : null,
             ['profile.show', 'bi-person', 'My profile', 'Account and settings'],

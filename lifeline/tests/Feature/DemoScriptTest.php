@@ -31,10 +31,11 @@ class DemoScriptTest extends TestCase
         // 1. Public tracking page works without an account.
         $this->get(route('track'))->assertOk();
 
-        // 2. Requester: home, SOS request with a unique reference number (the map was removed, DEC-023).
+        // 2. Requester: home, the live map (DEC-030), SOS request with a unique reference number.
         $this->logIn('requester@lifeline.test');
         $this->get(route('home'))->assertOk()->assertSee('Demo');
-        $this->get('/map')->assertNotFound();
+        $this->get(route('map'))->assertOk()->assertSee('Live map');
+        $this->getJson(route('api.map'))->assertOk()->assertJsonStructure(['data' => ['donor_areas', 'hospitals']]);
         $this->get(route('requests.create'))->assertOk();
         $this->post(route('requests.store'), [
             'patient_name' => 'Demo Patient',

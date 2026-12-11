@@ -35,9 +35,12 @@ Use the browser's phone view (F12 → device toolbar, 375 px) to show the mobile
 ## 1. Requester asks for blood (window A)
 
 1. Log in as **requester@lifeline.test**. Show the Home screen and the bottom navigation
-   (**Home · SOS · Alerts · Profile**). There is no map: it was removed on the instructor's request (DEC-023).
-2. **SOS** tab: blood type **AB+**, 2 units, **Critical**, hospital **Sample General Hospital**, patient name. Submit.
-3. The Request sent screen shows the **reference number** (format `LL-YYMMDD-XXXXXX`). Copy it.
+   (**Home · Map · SOS · Alerts · Profile**).
+2. **Map** tab (live Google map, DEC-030): red pins are hospitals with blood requests ("Needs O+, A-"), white pins
+   are donor areas labelled by blood type ("O+ ×2"). Tap a pin for details. Tip: when the Map is open in a second
+   window (for example window B after the donor logs in), a new request appears on it by itself within 30 seconds.
+3. **SOS** tab: blood type **AB+**, 2 units, **Critical**, hospital **Sample General Hospital**, patient name. Submit.
+4. The Request sent screen shows the **reference number** (format `LL-YYMMDD-XXXXXX`). Copy it.
    The page lists the potential donors (waiting for reply). Each one shows only "Potential donor", a blood type and a
    rounded distance: no name or number until the donor accepts. Read the medical disclaimer.
 
